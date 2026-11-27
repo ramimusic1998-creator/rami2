@@ -1,0 +1,4 @@
+Coloca aquí los archivos con licencia de Monument Extended:
+- MonumentExtended-Ultrabold.woff2
+- MonumentExtended-Regular.woff2
+Mientras no estén, el sitio usa Archivo Expanded (Google Fonts).

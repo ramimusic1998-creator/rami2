@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAMI — DJ & Producer</title>
+<meta name="description" content="RAMI — DJ & music producer from Manizales, Colombia. House, minimal & deep house. Supported by Marco Carola, The Martinez Brothers, Michael Bibi, Joseph Capriati and more.">
+<meta property="og:title" content="RAMI — DJ & Producer">
+<meta property="og:description" content="House · Minimal · Deep House — Manizales, Colombia">
+<meta property="og:image" content="../assets/media/hero-bvb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=Inter:wght@300;400;500;600&family=Cormorant+SC:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* Dirección: Cinematic · monocromático + un solo acento cálido (el amarillo del teléfono) · navegación híbrida */
+  /* Monument Extended (Pangram Pangram, con licencia): poner los .woff2 en assets/fonts/ y se usa sola */
+  @font-face{font-family:'Monument Extended';src:url('../assets/fonts/MonumentExtended-Ultrabold.woff2') format('woff2');font-weight:800;font-display:swap}
+  @font-face{font-family:'Monument Extended';src:url('../assets/fonts/MonumentExtended-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+  :root{
+    --display:'Monument Extended','Archivo',sans-serif;
+    --bg:#0a0a0b;
+    --bg-soft:#121212;
+    --text:#efebe3;
+    --muted:#8a867e;
+    --line:rgba(239,235,227,.12);
+    --sun:#c9a13b;          /* amarillo cálido, apagado */
+    --sun-soft:rgba(201,161,59,.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;min-width:0}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--sun);color:var(--bg)}
+  a{color:inherit;text-decoration:none}
+  img,video{display:block}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+  .grain{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(4) infinite}
+  @keyframes grain{25%{background-position:-40px 30px}50%{background-position:30px -40px}75%{background-position:-20px -10px}}
+  .serif{font-family:'Cormorant SC',serif;font-weight:500;letter-spacing:.06em}
+  .kicker{font-family:'Cormorant SC',serif;font-weight:500;font-size:18px;letter-spacing:.08em;color:var(--sun)}
+
+  /* nav */
+  nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,backdrop-filter .4s}
+  nav.solid{background:rgba(10,10,11,.78);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px clamp(18px,4vw,48px)}
+  .nav-logo{height:18px;width:auto}
+  .nav-right{display:flex;align-items:center;gap:28px}
+  .nav-links{display:flex;gap:24px;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+  .nav-links a{opacity:.72;transition:.25s}.nav-links a:hover{opacity:1;color:var(--sun)}
+  .lang-toggle{display:flex;border:1px solid var(--line);border-radius:40px;padding:3px}
+  .lang-toggle button{background:none;border:0;color:var(--text);font:600 11px Inter,sans-serif;letter-spacing:1px;padding:5px 10px;border-radius:40px;cursor:pointer;opacity:.6}
+  .lang-toggle button.active{background:var(--text);color:var(--bg);opacity:1}
+  @media(max-width:900px){.nav-links{display:none}}
+
+  /* HERO — video vertical + fechas superpuestas a la derecha */
+  .hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:#050506}
+  .hero-video{position:absolute;top:0;bottom:0;left:50%;height:100%;aspect-ratio:9/16;transform:translateX(-62%);object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+  .hero-blur{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;filter:blur(50px) brightness(.35) saturate(.8);transform:scale(1.2)}
+  .hero-shade{position:absolute;inset:0;background:
+    linear-gradient(90deg,rgba(5,5,6,.92) 0%,rgba(5,5,6,.35) 26%,rgba(5,5,6,0) 40%,rgba(5,5,6,0) 58%,rgba(5,5,6,.55) 70%,rgba(5,5,6,.9) 100%),
+    linear-gradient(180deg,rgba(5,5,6,.45) 0%,rgba(5,5,6,0) 18%,rgba(5,5,6,0) 70%,var(--bg) 100%)}
+  .hero-id{position:absolute;left:clamp(18px,4vw,48px);bottom:clamp(28px,7vh,72px);z-index:3;max-width:420px}
+  .hero-id h1{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(54px,8.6vw,132px);line-height:.9;letter-spacing:-.01em}
+  .hero-logo{width:clamp(220px,30vw,470px);height:auto}
+  .hero-id p{margin-top:16px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#cfcbc2}
+  .hero-id .kicker{display:block;margin-bottom:10px}
+  /* fechas en la portada */
+  .hero-dates{position:absolute;right:clamp(18px,4vw,48px);top:50%;transform:translateY(-50%);z-index:3;width:min(340px,32vw)}
+  .hero-dates h2{font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;justify-content:space-between}
+  .hd-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line);transition:padding .3s}
+  .hd-row:last-of-type{border-bottom:1px solid var(--line)}
+  .hd-row:hover{padding-left:8px}
+  .hd-d{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:16px;line-height:1.1;color:var(--sun);white-space:nowrap}
+  .hd-d small{display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:1.5px;color:var(--muted);margin-top:5px}
+  .hd-i b{display:block;font-weight:500;font-size:14px;line-height:1.3}
+  .hd-i span{font-size:12px;color:var(--muted)}
+  .hd-i em{font-style:normal;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--sun);margin-left:6px}
+  .hd-tours{margin-top:22px;padding:14px 16px;border:1px solid var(--line);background:rgba(5,5,6,.35);backdrop-filter:blur(6px)}
+  .hd-tour{display:flex;align-items:baseline;gap:10px;padding:4px 0;font-size:13px}
+  .hd-tour b{font-weight:600;letter-spacing:.3px}
+  .hd-tour span{color:var(--muted);font-size:12px}
+  .hd-tour em{margin-left:auto;font-style:normal;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--sun)}
+  .hd-mail{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#cfcbc2;transition:color .25s}
+  .hd-mail:hover{color:var(--sun)}
+  .hero-dates .hd-book{display:inline-block;margin-top:16px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  .hero-dates .hd-book:hover{color:var(--sun)}
+  .sound{position:absolute;z-index:3;left:50%;bottom:clamp(22px,5vh,44px);transform:translateX(-170%);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#cfcbc2;border:1px solid rgba(239,235,227,.35);background:rgba(5,5,6,.35);padding:6px 12px;border-radius:30px;cursor:pointer}
+  @media(max-width:900px){
+    .hero{height:auto;min-height:0}
+    .hero-video{position:relative;left:0;transform:none;width:100%;height:auto;aspect-ratio:9/14;-webkit-mask-image:none;mask-image:none}
+    .hero-blur{display:none}
+    .hero-shade{background:linear-gradient(180deg,rgba(5,5,6,.5) 0%,rgba(5,5,6,0) 16%,rgba(5,5,6,0) 52%,var(--bg) 92%)}
+    .hero-id{bottom:auto;top:calc(100vw*14/9 - 150px)}
+    .hero-dates{position:relative;inset:auto;transform:none;width:auto;margin:40px clamp(18px,4vw,48px) 44px;z-index:3}
+    .sound{left:auto;right:16px;transform:none;bottom:auto;top:76px}
+  }
+
+  /* supports */
+  .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;overflow:hidden;white-space:nowrap}
+  .marquee-label{display:block;text-align:center;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .marquee-track{display:inline-flex;gap:46px;animation:scroll 40s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .marquee-track span{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(18px,2.4vw,28px);letter-spacing:0;opacity:.5;transition:.3s}
+  .marquee-track span:hover{opacity:1;color:var(--sun)}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  section{padding:clamp(80px,11vw,140px) 0}
+  .label{display:flex;gap:14px;align-items:baseline;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
+  .label b{color:var(--sun);font-weight:500}
+  .h-display{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(30px,5.4vw,72px);line-height:.95;letter-spacing:-.01em;text-transform:uppercase}
+
+  /* ABOUT — editorial */
+  .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:end}
+  .about-photo{position:relative;aspect-ratio:4/5;overflow:hidden}
+  .about-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+  .about-photo figcaption{position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#d8d4cb}
+  .about-lead{font-size:clamp(26px,3.2vw,42px);line-height:1.18;font-weight:300;letter-spacing:-.01em;text-wrap:balance}
+  .about-lead em{font-style:normal;color:var(--sun)}
+  .about-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:36px;color:#c9c5bc;font-size:15px}
+  .facts{display:flex;gap:44px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .fact b{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:26px;display:block;line-height:1}
+  .fact span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}.about-cols{grid-template-columns:minmax(0,1fr)}}
+
+  /* EN CABINA — carrusel horizontal + mosaico de supports */
+  #cabina{padding-bottom:clamp(60px,8vw,110px)}
+  .cab-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:30px}
+  .cab-head p{max-width:46ch;color:#bdb9b0;margin-top:14px}
+  .cab-nav{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:2px;color:var(--muted)}
+  .cab-nav button{width:44px;height:44px;border:1px solid var(--line);background:none;color:var(--text);font-size:16px;cursor:pointer}
+  .cab-nav button:hover{border-color:var(--sun);color:var(--sun)}
+  .cab-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:0 max(clamp(18px,4vw,48px),calc((100vw - 1224px)/2));scrollbar-width:none}
+  .cab-track::-webkit-scrollbar{display:none}
+  .chap{position:relative;flex:none;width:min(1224px,86vw);aspect-ratio:16/9;max-height:74vh;overflow:hidden;background:#000;scroll-snap-align:center;border-radius:3px}
+  .chap video,.chap .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.15) brightness(.8)}
+  .chap.vert video,.chap.vert .poster{object-fit:contain;filter:brightness(.88)}
+  .chap .bgblur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(40px) brightness(.35);transform:scale(1.15)}
+  .chap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:4}
+  .chap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 24%,rgba(0,0,0,0) 52%,rgba(0,0,0,.85) 100%);pointer-events:none}
+  .hud{position:absolute;inset:clamp(16px,2.6vw,32px);z-index:3;display:grid;grid-template-rows:auto 1fr auto;pointer-events:none}
+  .hud .r{display:flex;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#ddd8ce}
+  .hud .c{align-self:end;padding-bottom:16px}
+  .hud .c .kicker{display:block;margin-bottom:6px}
+  .hud .c h3{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(22px,3.8vw,52px);line-height:1;letter-spacing:-.01em;text-transform:uppercase}
+  .hud .c p{margin-top:10px;max-width:52ch;font-size:14px;color:#d8d4cb}
+  .hud .btn{pointer-events:auto;border:1px solid rgba(239,235,227,.55);padding:7px 14px;color:var(--text);background:rgba(0,0,0,.25);cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit}
+  .hud .btn:hover{border-color:var(--sun);color:var(--sun)}
+  .cab-mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+  .tile{position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--line);background:var(--bg-soft);cursor:pointer;padding:0;color:var(--text);text-align:left;font:inherit}
+  .tile img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.55);transition:filter .4s,transform .6s}
+  .tile:hover img{filter:grayscale(.3) brightness(.75);transform:scale(1.04)}
+  .tile span{position:absolute;left:10px;right:10px;bottom:8px;font-size:11px;line-height:1.25;font-weight:600}
+  .tile small{display:block;font-weight:400;font-size:10px;color:#bdb9b0;letter-spacing:.5px}
+  .tile.on{border-color:var(--sun)}
+  .tile.on img{filter:grayscale(0) brightness(.8)}
+  .tile.on span{color:var(--sun)}
+  .tile:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+  @media(max-width:760px){.chap{width:88vw;aspect-ratio:4/5}.cab-mosaic{grid-template-columns:repeat(3,minmax(0,1fr))}.cab-head{flex-wrap:wrap}}
+
+  /* SETS */
+  .set-stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;cursor:pointer}
+  .set-stage img{width:100%;height:100%;object-fit:cover;filter:grayscale(.4) brightness(.68);transition:transform 1.2s ease,filter .6s}
+  .set-stage:hover img{transform:scale(1.03);filter:grayscale(.1) brightness(.8)}
+  .set-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.1) 0%,rgba(10,10,11,0) 40%,rgba(10,10,11,.85) 100%);pointer-events:none}
+  .set-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3}
+  .set-cap{position:absolute;left:clamp(18px,3vw,40px);right:clamp(18px,3vw,40px);bottom:clamp(18px,3vw,36px);z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;pointer-events:none}
+  .set-cap .kicker{display:block;margin-bottom:6px}
+  .set-cap h3{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(22px,3.4vw,44px);line-height:1.02;letter-spacing:-.01em;text-transform:uppercase}
+  .set-cap p{color:#cfccc4;font-size:14px;margin-top:8px}
+  .set-play{flex:none;width:68px;height:68px;border-radius:50%;border:1px solid var(--sun);color:var(--sun);display:flex;align-items:center;justify-content:center;font-size:20px;padding-left:4px;transition:.3s}
+  .set-stage:hover .set-play{background:var(--sun);color:var(--bg)}
+  .set-list{margin-top:18px;border-top:1px solid var(--line)}
+  .set-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto 28px;gap:20px;align-items:center;width:100%;padding:20px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:padding .3s}
+  .set-row:hover{padding-left:14px}
+  .set-row:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+  .set-row .sd{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:15px;letter-spacing:0;white-space:nowrap}
+  .set-row .sv b{display:block;font-weight:600;font-size:17px}
+  .set-row .sv span{color:var(--muted);font-size:14px}
+  .set-row .sl{color:var(--muted);font-size:13px;white-space:nowrap}
+  .set-row .si{color:var(--muted);font-size:14px}
+  .set-row.on .sd,.set-row.on .si{color:var(--sun)}
+  .link-line{display:inline-block;margin-top:26px;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding-bottom:4px;border-bottom:1px solid var(--sun)}
+  @media(max-width:600px){.set-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.set-row .sv{grid-column:1/-1;order:-1}.set-row .si{display:none}.set-play{width:52px;height:52px}}
+
+  /* MUSIC */
+  .player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .player-grid iframe{width:100%;border:0;border-radius:10px}
+  .listen{display:flex;flex-wrap:wrap;gap:0;margin-top:26px;border-top:1px solid var(--line)}
+  .listen a{flex:1 1 200px;display:flex;justify-content:space-between;padding:18px 4px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:800;font-stretch:125%;font-size:16px;letter-spacing:0;margin-right:24px;transition:color .25s}
+  .listen a:hover{color:var(--sun)}
+  @media(max-width:760px){.player-grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* GALLERY — tira de película */
+  .strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(220px,26vw,360px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 clamp(18px,4vw,48px) 14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .strip figure{scroll-snap-align:start;aspect-ratio:4/5;overflow:hidden;cursor:zoom-in;background:var(--bg-soft)}
+  .strip img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);transition:filter .6s,transform .9s}
+  .strip figure:hover img{filter:grayscale(0);transform:scale(1.03)}
+  .strip-ctl{display:flex;gap:8px}
+  .strip-ctl button{width:44px;height:44px;border:1px solid var(--line);background:none;color:var(--text);font-size:16px;cursor:pointer}
+  .strip-ctl button:hover{border-color:var(--sun);color:var(--sun)}
+  .row-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:36px}
+  .lightbox{position:fixed;inset:0;z-index:100;background:rgba(7,7,8,.95);display:none;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:92vw;max-height:90vh;object-fit:contain}
+
+  /* LABELS — texto corrido */
+  .labels{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(18px,2.5vw,32px);line-height:1.35;letter-spacing:0;text-transform:uppercase;color:#5f5c56}
+  .labels span{color:var(--text);transition:color .25s}
+  .labels span:hover{color:var(--sun)}
+  .labels i{font-style:normal;color:var(--sun);margin:0 .25em}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--line);padding:clamp(80px,10vw,130px) 0 40px;text-align:center}
+  .foot-mail{display:inline-block;font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(20px,4.6vw,60px);letter-spacing:-.01em;line-height:1.05;margin:18px 0 40px;transition:color .3s}
+  .foot-mail:hover{color:var(--sun)}
+  .socials{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:46px}
+  .socials a{font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:9px 16px;border:1px solid var(--line);border-radius:40px;color:#cfcbc2;transition:.25s}
+  .socials a:hover{border-color:var(--sun);color:var(--sun)}
+  .mgmt{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin:-18px 0 34px}
+  .mgmt a{color:var(--sun);border-bottom:1px solid transparent;transition:.25s}.mgmt a:hover{border-color:var(--sun)}
+  .colophon{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.16,.8,.3,1),transform .9s cubic-bezier(.16,.8,.3,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.grain,.marquee-track{animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<nav id="nav">
+  <div class="nav-in">
+    <a href="#top" aria-label="RAMI"><img src="../assets/logo-trim.png" alt="RAMI" class="nav-logo"></a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="#about" data-i18n="nav_about">Sobre</a>
+        <a href="#cabina" data-i18n="nav_cabina">En cabina</a>
+        <a href="#sets" data-i18n="nav_sets">Sets</a>
+        <a href="#music" data-i18n="nav_music">Música</a>
+        <a href="#gallery" data-i18n="nav_gallery">Fotos</a>
+        <a href="#booking" data-i18n="nav_booking">Booking</a>
+      </div>
+      <div class="lang-toggle"><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <img class="hero-blur" src="../assets/media/hero-bvb.jpg" alt="" aria-hidden="true">
+  <video class="hero-video" id="heroVideo" src="../assets/media/hero-bvb.mp4" poster="../assets/media/hero-bvb.jpg" autoplay muted loop playsinline preload="auto" aria-label="RAMI"></video>
+  <div class="hero-shade"></div>
+  <div class="hero-id">
+    <span class="kicker" data-i18n="hero_kicker">Nos vemos en la pista</span>
+    <h1><img class="hero-logo" src="../assets/logo-trim.png" alt="RAMI"></h1>
+    <p data-i18n="hero_role">DJ &amp; Productor · Manizales, Colombia</p>
+  </div>
+  <aside class="hero-dates" id="shows" aria-label="Próximas fechas">
+    <h2><span data-i18n="shows_title">Próximas fechas</span><span>2026 — 27</span></h2>
+    <a class="hd-row" href="https://www.instagram.com/p/DgGmcEPEVSR/" target="_blank" rel="noopener">
+      <span class="hd-d">07 DIC<small>2026</small></span>
+      <span class="hd-i"><b>La Central</b><span>Pereira · Special guest</span></span>
+    </a>
+    <a class="hd-row" href="https://www.instagram.com/rami.music.col/reel/DgNYp5sNf5n/" target="_blank" rel="noopener">
+      <span class="hd-d">08–10<small>ENE 2027</small></span>
+      <span class="hd-i"><b>Buenavida Beach<em data-i18n="festival">Festival</em></b><span>Cartagena</span></span>
+    </a>
+    <div class="hd-tours">
+      <div class="hd-tour"><b>USA Tour</b><span>March 2027</span><em>Incoming</em></div>
+      <div class="hd-tour"><b>Europe Tour</b><span>Summer 2027</span><em>Incoming</em></div>
+      <a class="hd-mail" href="mailto:hello@ramimusic.co">For bookings — hello@ramimusic.co</a>
+    </div>
+  </aside>
+</header>
+
+<!-- SUPPORTS -->
+<div class="marquee" aria-label="Supported by">
+  <span class="marquee-label" data-i18n="supported">Apoyado por</span>
+  <div class="marquee-track">
+    <span>Marco Carola</span><span>The Martinez Brothers</span><span>Michael Bibi</span><span>Joseph Capriati</span><span>Joris Voorn</span><span>Ilario Alicante</span><span>Dennis Cruz</span><span>Franky Rizardo</span><span>Stacey Pullen</span><span>Blond:ish</span><span>Nick Curly</span><span>De La Swing</span>
+    <span aria-hidden="true">Marco Carola</span><span aria-hidden="true">The Martinez Brothers</span><span aria-hidden="true">Michael Bibi</span><span aria-hidden="true">Joseph Capriati</span><span aria-hidden="true">Joris Voorn</span><span aria-hidden="true">Ilario Alicante</span><span aria-hidden="true">Dennis Cruz</span><span aria-hidden="true">Franky Rizardo</span><span aria-hidden="true">Stacey Pullen</span><span aria-hidden="true">Blond:ish</span><span aria-hidden="true">Nick Curly</span><span aria-hidden="true">De La Swing</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap about">
+    <figure class="about-photo reveal">
+      <img src="../assets/photos/img-4157.jpg" alt="RAMI, retrato" loading="lazy">
+    </figure>
+    <div class="reveal">
+      <div class="label"><b>01</b><span data-i18n="nav_about">Sobre</span></div>
+      <p class="about-lead" data-i18n-html="about_lead">Grooves de los 90 con <em>textura de hoy</em>. House, minimal y deep house hechos en Manizales, Colombia.</p>
+      <div class="about-cols">
+        <p data-i18n="about_p2">Alejandro Ramírez Jurado nació en 1998 en Manizales y empezó su carrera en 2020. Viene del rock, el jazz, el reggaetón y el hip hop, y de esa mezcla sale un sonido propio dentro del house.</p>
+        <p data-i18n="about_p3">Su música ha sonado en las cabinas de Marco Carola, The Martinez Brothers, Michael Bibi y Joseph Capriati, y ha salido en sellos como 8bit Records, Elrow Music y Armada Music.</p>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>2020</b><span data-i18n="fact_since">Desde</span></div>
+        <div class="fact"><b>15+</b><span data-i18n="fact_labels">Sellos</span></div>
+        <div class="fact"><b>#1</b><span data-i18n="fact_beatport">Beatport House</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EN CABINA -->
+<section id="cabina">
+  <div class="wrap cab-head">
+    <div>
+      <div class="label reveal"><b>02</b><span data-i18n="cab_label">Prensa</span></div>
+      <h2 class="h-display reveal" data-i18n="cab_title">En cabina</h2>
+      <p class="reveal" data-i18n="cab_intro">Su música en las cabinas que importan. Momentos reales, sin edición.</p>
+    </div>
+    <div class="cab-nav"><button type="button" data-cab="-1" aria-label="Anterior">←</button><span id="cabCount">01 / 06</span><button type="button" data-cab="1" aria-label="Siguiente">→</button></div>
+  </div>
+  <div class="cab-track" id="cabTrack" tabindex="0" aria-label="En cabina">
+  <article class="chap vert" data-video>
+    <img class="bgblur" src="../assets/media/clip-amnesia.jpg" alt="" aria-hidden="true">
+    <video src="../assets/media/clip-amnesia.mp4" poster="../assets/media/clip-amnesia.jpg" muted loop playsinline preload="none"></video>
+    <div class="hud"><div class="r"><span data-i18n="cab_hud">La música de RAMI en cabina</span><span>01 / 06</span></div>
+      <div class="c"><span class="kicker">Amnesia · Ibiza · Jul 2026</span><h3>Amnesia</h3><p>Joseph Capriati b2b Max Dean tocando «La Novela» (unreleased).</p></div>
+      <div class="r"><a class="btn" href="https://www.instagram.com/rami.music.col/reel/DbGrwtexvoF/" target="_blank" rel="noopener">Instagram ↗</a><span>Ibiza</span></div></div>
+  </article>
+  <article class="chap vert" data-video>
+    <img class="bgblur" src="../assets/media/clip-2025.jpg" alt="" aria-hidden="true">
+    <video src="../assets/media/clip-2025.mp4" poster="../assets/media/clip-2025.jpg" muted loop playsinline preload="none"></video>
+    <div class="hud"><div class="r"><span data-i18n="cab_hud">La música de RAMI en cabina</span><span>02 / 06</span></div>
+      <div class="c"><span class="kicker">Loveland Festival · 2025</span><h3>Franky Rizardo</h3><p data-i18n="cab_franky">Tocando «Can You Feel It».</p></div>
+      <div class="r"><a class="btn" href="https://www.instagram.com/rami.music.col/p/DPKw9n8DS2z/" target="_blank" rel="noopener">Instagram ↗</a><span>Loveland</span></div></div>
+  </article>
+  <article class="chap vert" data-video>
+    <img class="bgblur" src="../assets/media/clip-musicon.jpg" alt="" aria-hidden="true">
+    <video src="../assets/media/clip-musicon.mp4" poster="../assets/media/clip-musicon.jpg" muted loop playsinline preload="none"></video>
+    <div class="hud"><div class="r"><span data-i18n="cab_hud">La música de RAMI en cabina</span><span>03 / 06</span></div>
+      <div class="c"><span class="kicker">Music On</span><h3>Music On</h3><p data-i18n="cab_musicon">Su música en la pista de Music On, la fiesta de Marco Carola.</p></div>
+      <div class="r"><a class="btn" href="https://www.instagram.com/rami.music.col/p/DecYpweGimc/" target="_blank" rel="noopener">Instagram ↗</a><span>Ibiza</span></div></div>
+  </article>
+  <article class="chap" data-yt="r-T-dZZcNyY">
+    <img class="poster" src="https://i.ytimg.com/vi/r-T-dZZcNyY/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')" alt="" loading="lazy">
+    <div class="hud"><div class="r"><span data-i18n="cab_hud">La música de RAMI en cabina</span><span>04 / 06</span></div>
+      <div class="c"><span class="kicker">Hï Ibiza · 2023</span><h3>Joris Voorn</h3><p>Tocando «Rami — Everywhere I Go».</p></div>
+      <div class="r"><button class="btn" type="button" data-play>▶ Play</button><span>Ibiza</span></div></div>
+  </article>
+  <article class="chap" data-yt="SZIDvA7YeCs">
+    <img class="poster" src="https://i.ytimg.com/vi/SZIDvA7YeCs/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')" alt="" loading="lazy">
+    <div class="hud"><div class="r"><span data-i18n="cab_hud">La música de RAMI en cabina</span><span>05 / 06</span></div>
+      <div class="c"><span class="kicker">Terrazza · Zúrich · 2023</span><h3>Carola · Luciano · Loco Dice</h3><p>Tocando «Rami — Everywhere I Go».</p></div>
+      <div class="r"><button class="btn" type="button" data-play>▶ Play</button><span>Zúrich</span></div></div>
+  </article>
+  <article class="chap" data-yt="Tbtzk3VLOTc">
+    <img class="poster" src="https://i.ytimg.com/vi/Tbtzk3VLOTc/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')" alt="" loading="lazy">
+    <div class="hud"><div class="r"><span data-i18n="cab_hud">La música de RAMI en cabina</span><span>06 / 06</span></div>
+      <div class="c"><span class="kicker">Buenavida Beach · Cartagena</span><h3>Blond:ish</h3><p>Tocando «Rami, Ronal Ramírez — Locomot».</p></div>
+      <div class="r"><button class="btn" type="button" data-play>▶ Play</button><span>Cartagena</span></div></div>
+  </article>
+  </div>
+  <div class="wrap">
+    <div class="cab-mosaic" id="cabMosaic">
+      <button class="tile on" type="button"><img src="../assets/media/clip-amnesia.jpg" alt="" loading="lazy"><span>Capriati b2b Max Dean<small>Amnesia · Ibiza</small></span></button>
+      <button class="tile" type="button"><img src="../assets/media/clip-2025.jpg" alt="" loading="lazy"><span>Franky Rizardo<small>Loveland · 2025</small></span></button>
+      <button class="tile" type="button"><img src="../assets/media/clip-musicon.jpg" alt="" loading="lazy"><span>Music On<small>Marco Carola</small></span></button>
+      <button class="tile" type="button"><img src="https://i.ytimg.com/vi/r-T-dZZcNyY/hqdefault.jpg" alt="" loading="lazy"><span>Joris Voorn<small>Hï Ibiza</small></span></button>
+      <button class="tile" type="button"><img src="https://i.ytimg.com/vi/SZIDvA7YeCs/hqdefault.jpg" alt="" loading="lazy"><span>Carola · Luciano · Loco Dice<small>Zúrich</small></span></button>
+      <button class="tile" type="button"><img src="https://i.ytimg.com/vi/Tbtzk3VLOTc/hqdefault.jpg" alt="" loading="lazy"><span>Blond:ish<small>Buenavida Beach</small></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- SETS -->
+<section id="sets">
+  <div class="wrap">
+    <div class="label reveal"><b>03</b><span data-i18n="nav_sets">Sets</span></div>
+    <h2 class="h-display reveal" data-i18n="sets_title" style="margin-bottom:40px">Sets completos</h2>
+    <div class="reveal">
+      <div class="set-stage" id="setStage" role="button" tabindex="0" aria-label="Reproducir set">
+        <img id="setImg" src="https://i.ytimg.com/vi/YnNBKyuRV-U/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')" alt="RAMI set" loading="lazy">
+        <div class="set-cap">
+          <div><span class="kicker" id="setTag" data-i18n="sets_latest">Último set</span><h3 id="setTitle">Aftermath</h3><p id="setMeta">Jun 2026 · 52:17</p></div>
+          <span class="set-play" aria-hidden="true">▶</span>
+        </div>
+      </div>
+      <div class="set-list">
+        <button class="set-row on" type="button" data-yt="YnNBKyuRV-U" data-t="Aftermath" data-m="Jun 2026 · 52:17"><span class="sd">JUN 2026</span><span class="sv"><b>Aftermath</b><span>Aftermath Col</span></span><span class="sl">52:17</span><span class="si">▶</span></button>
+        <button class="set-row" type="button" data-yt="rXj_t457CiE" data-t="Atardeceres del Café" data-m="Host Sessions 1.0 · 58:24"><span class="sd">NOV 2026</span><span class="sv"><b>Atardeceres del Café</b><span>Host Sessions 1.0</span></span><span class="sl">58:24</span><span class="si">▶</span></button>
+        <button class="set-row" type="button" data-sc="2233482806" data-img="https://i1.sndcdn.com/artworks-DEolyz7xaSRwWzqg-RDVQPg-t500x500.png" data-t="COPPADOS Radioshow #012" data-m="SoundCloud · Dic 2025 · 59:59"><span class="sd">DIC 2025</span><span class="sv"><b>COPPADOS Radioshow #012</b><span>SoundCloud · COPPADOS</span></span><span class="sl">59:59</span><span class="si">▶</span></button>
+        <button class="set-row" type="button" data-yt="gGwe2Z7dinU" data-t="Palacio de la Gobernación" data-m="Manizales · Oct 2025 · 1:04:44"><span class="sd">OCT 2025</span><span class="sv"><b>Palacio de la Gobernación de Caldas</b><span>La Ciudad El Booth · Manizales</span></span><span class="sl">1:04:44</span><span class="si">▶</span></button>
+        <button class="set-row" type="button" data-yt="69JPYhMvmiw" data-t="Piso 3" data-m="Manizales · 1:03:09"><span class="sd">MAR 2025</span><span class="sv"><b>Piso 3</b><span>Manizales, Colombia</span></span><span class="sl">1:03:09</span><span class="si">▶</span></button>
+        <button class="set-row" type="button" data-yt="-TLCQI1r-H8" data-t="CasaView Sessions" data-m="Open Decks · Mar 2025 · 1:02:55"><span class="sd">MAR 2025</span><span class="sv"><b>CasaView Sessions</b><span>Open Decks</span></span><span class="sl">1:02:55</span><span class="si">▶</span></button>
+      </div>
+      <a class="link-line" href="https://www.youtube.com/@rami_music" target="_blank" rel="noopener" data-i18n="sets_all">Todos en YouTube ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section id="music" style="padding-top:0">
+  <div class="wrap">
+    <div class="label reveal"><b>04</b><span data-i18n="nav_music">Música</span></div>
+    <h2 class="h-display reveal" data-i18n="music_title" style="margin-bottom:40px">Escucha</h2>
+    <div class="player-grid reveal">
+      <iframe style="height:352px" src="https://open.spotify.com/embed/artist/69JMnvEdSQznAmeSWKH8kQ?utm_source=generator&theme=0" loading="lazy" title="Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      <iframe style="height:352px" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/rami_music_col&color=%23c9a13b&auto_play=false&hide_related=true&show_comments=false&show_user=true&visual=true" loading="lazy" title="SoundCloud" allow="autoplay"></iframe>
+    </div>
+    <div class="listen reveal">
+      <a href="https://open.spotify.com/intl-es/artist/69JMnvEdSQznAmeSWKH8kQ" target="_blank" rel="noopener">Spotify<span>↗</span></a>
+      <a href="https://www.beatport.com/es/artist/rami/71673" target="_blank" rel="noopener">Beatport<span>↗</span></a>
+      <a href="https://soundcloud.com/rami_music_col" target="_blank" rel="noopener">SoundCloud<span>↗</span></a>
+      <a href="https://ramidj.bandcamp.com/" target="_blank" rel="noopener">Bandcamp<span>↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding-top:0">
+  <div class="wrap row-head">
+    <div><div class="label reveal"><b>05</b><span data-i18n="nav_gallery">Fotos</span></div>
+    <h2 class="h-display reveal" data-i18n="gallery_title">Retratos</h2></div>
+    <div class="strip-ctl"><button type="button" data-dir="-1" aria-label="Anterior">←</button><button type="button" data-dir="1" aria-label="Siguiente">→</button></div>
+  </div>
+  <div class="strip" id="strip" tabindex="0">
+    <figure><img src="../assets/photos/portrait-gorro-rami.jpg" alt="RAMI" loading="lazy"></figure>
+    <figure><img src="../assets/photos/front-rami-4.jpg" alt="RAMI" loading="lazy"></figure>
+    <figure><img src="../assets/photos/portrait-9.jpg" alt="RAMI" loading="lazy"></figure>
+    <figure><img src="../assets/photos/img-4158.jpg" alt="RAMI" loading="lazy"></figure>
+    <figure><img src="../assets/photos/img-4161.jpg" alt="RAMI" loading="lazy"></figure>
+    <figure><img src="../assets/photos/front-rami-5.jpg" alt="RAMI" loading="lazy"></figure>
+    <figure><img src="../assets/photos/img-4160.jpg" alt="RAMI" loading="lazy"></figure>
+    <figure><img src="../assets/photos/portrait-2-rami.jpg" alt="RAMI" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- LABELS -->
+<section id="labels" style="padding-top:0">
+  <div class="wrap">
+    <div class="label reveal"><b>06</b><span data-i18n="labels_eyebrow">Sellos discográficos</span></div>
+    <p class="labels reveal"><span>8bit Records</span> <i>/</i> <span>Elrow Music</span> <i>/</i> <span>Armada Music</span> <i>/</i> <span>La Zic Records</span> <i>/</i> <span>Distance</span> <i>/</i> <span>Under No Illusion</span> <i>/</i> <span>Dirtyclub</span></p>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<footer id="booking">
+  <div class="wrap">
+    <span class="kicker reveal" data-i18n="booking_eyebrow">Booking &amp; prensa</span><br>
+    <a class="foot-mail reveal" href="mailto:hello@ramimusic.co">hello@ramimusic.co</a>
+    <div class="socials reveal">
+      <a href="https://www.instagram.com/rami.music.col/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.youtube.com/@rami_music" target="_blank" rel="noopener">YouTube</a>
+      <a href="https://soundcloud.com/rami_music_col" target="_blank" rel="noopener">SoundCloud</a>
+      <a href="https://open.spotify.com/intl-es/artist/69JMnvEdSQznAmeSWKH8kQ" target="_blank" rel="noopener">Spotify</a>
+      <a href="https://www.beatport.com/es/artist/rami/71673" target="_blank" rel="noopener">Beatport</a>
+      <a href="https://ramidj.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a>
+      <a href="https://web.facebook.com/profile.php?id=100073043227089" target="_blank" rel="noopener">Facebook</a>
+    </div>
+    <p class="mgmt reveal"><span data-i18n="mgmt">Management</span> <a href="https://www.instagram.com/7framelab/" target="_blank" rel="noopener">@7framelab</a></p>
+    <p class="colophon">© 2026 RAMI</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox"><img src="" alt="RAMI"></div>
+
+<script>
+{
+  /* ---------- i18n ---------- */
+  const T={
+    es:{nav_about:"Sobre",nav_cabina:"En cabina",nav_sets:"Sets",nav_music:"Música",nav_gallery:"Fotos",nav_booking:"Booking",
+      hero_kicker:"Nos vemos en la pista",hero_role:"DJ & Productor · Manizales, Colombia",
+      shows_title:"Próximas fechas",shows_book:"Booking →",festival:"Festival",supported:"Apoyado por",
+      about_lead:'Grooves de los 90 con <em>textura de hoy</em>. House, minimal y deep house hechos en Manizales, Colombia.',
+      about_p2:"Alejandro Ramírez Jurado nació en 1998 en Manizales y empezó su carrera en 2020. Viene del rock, el jazz, el reggaetón y el hip hop, y de esa mezcla sale un sonido propio dentro del house.",
+      about_p3:"Su música ha sonado en las cabinas de Marco Carola, The Martinez Brothers, Michael Bibi y Joseph Capriati, y ha salido en sellos como 8bit Records, Elrow Music y Armada Music.",
+      fact_since:"Desde",fact_labels:"Sellos",fact_beatport:"Beatport House",
+      cab_label:"Prensa",cab_hud:"La música de RAMI en cabina",cab_title:"En cabina",cab_intro:"Su música en las cabinas que importan. Momentos reales, sin edición.",
+      cab_musicon:"Su música en la pista de Music On, la fiesta de Marco Carola.",cab_franky:"Tocando «Can You Feel It».",
+      sets_title:"Sets completos",sets_latest:"Último set",sets_all:"Todos en YouTube ↗",
+      music_title:"Escucha",gallery_title:"Retratos",labels_eyebrow:"Sellos discográficos",labels_more:"+ más",booking_eyebrow:"Booking & prensa",mgmt:"Management"},
+    en:{nav_about:"About",nav_cabina:"In the booth",nav_sets:"Sets",nav_music:"Music",nav_gallery:"Photos",nav_booking:"Booking",
+      hero_kicker:"See you on the dancefloor",hero_role:"DJ & Producer · Manizales, Colombia",
+      shows_title:"Upcoming shows",shows_book:"Booking →",festival:"Festival",supported:"Supported by",
+      about_lead:'90s grooves with <em>today’s texture</em>. House, minimal and deep house made in Manizales, Colombia.',
+      about_p2:"Alejandro Ramírez Jurado was born in 1998 in Manizales and started his career in 2020. He comes from rock, jazz, reggaeton and hip hop, and that mix shapes a sound of his own within house.",
+      about_p3:"His music has been played by Marco Carola, The Martinez Brothers, Michael Bibi and Joseph Capriati, with releases on labels like 8bit Records, Elrow Music and Armada Music.",
+      fact_since:"Since",fact_labels:"Labels",fact_beatport:"Beatport House",
+      cab_label:"Press",cab_hud:"RAMI’s music in the booth",cab_title:"In the booth",cab_intro:"His music in the booths that matter. Real moments, unedited.",
+      cab_musicon:"His music on the Music On dancefloor, Marco Carola’s party.",cab_franky:"Playing «Can You Feel It».",
+      sets_title:"Full sets",sets_latest:"Latest set",sets_all:"All on YouTube ↗",
+      music_title:"Listen",gallery_title:"Portraits",labels_eyebrow:"Record labels",labels_more:"+ more",booking_eyebrow:"Booking & press",mgmt:"Management"}
+  };
+  function setLang(l){
+    document.documentElement.lang=l;
+    document.querySelectorAll('[data-i18n]').forEach(e=>{const v=T[l][e.dataset.i18n];if(v!==undefined)e.textContent=v});
+    document.querySelectorAll('[data-i18n-html]').forEach(e=>{const v=T[l][e.dataset.i18nHtml];if(v!==undefined)e.innerHTML=v});
+    document.querySelectorAll('.lang-toggle button').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));
+    try{localStorage.setItem('rami_lang',l)}catch(e){}
+  }
+  document.querySelectorAll('.lang-toggle button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+  let saved='es';try{saved=localStorage.getItem('rami_lang')||(navigator.language||'es').slice(0,2)}catch(e){}
+  setLang(['es','en'].includes(saved)?saved:'es');
+
+  /* ---------- nav ---------- */
+  const nav=document.getElementById('nav');
+  const onScroll=()=>nav.classList.toggle('solid',window.scrollY>40);
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  /* ---------- reveal ---------- */
+  const revealObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObs.unobserve(e.target)}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+  /* ---------- hero: autoplay de respaldo ---------- */
+  const hv=document.getElementById('heroVideo');
+  const tryPlay=v=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})};
+  tryPlay(hv);
+
+  /* ---------- En cabina: carrusel + mosaico ---------- */
+  const track=document.getElementById('cabTrack');
+  const chaps=[...track.querySelectorAll('.chap')];
+  const tiles=[...document.querySelectorAll('#cabMosaic .tile')];
+  const count=document.getElementById('cabCount');
+  let curChap=0;
+  const goTo=i=>{i=Math.max(0,Math.min(chaps.length-1,i));const c=chaps[i];track.scrollTo({left:c.offsetLeft-(track.clientWidth-c.clientWidth)/2,behavior:'smooth'})};
+  const setCur=i=>{curChap=i;tiles.forEach((t,k)=>t.classList.toggle('on',k===i));count.textContent=String(i+1).padStart(2,'0')+' / '+String(chaps.length).padStart(2,'0')};
+  const chapObs=new IntersectionObserver(es=>es.forEach(e=>{
+    const v=e.target.querySelector('video');const i=chaps.indexOf(e.target);
+    if(e.intersectionRatio>.6){setCur(i);if(v){v.preload='auto';tryPlay(v)}}
+    else if(v){v.pause()}
+  }),{root:track,threshold:[0,.6,.9]});
+  chaps.forEach(c=>chapObs.observe(c));
+  const pageObs=new IntersectionObserver(es=>es.forEach(e=>{const v=chaps[curChap].querySelector('video');if(!v)return;if(e.isIntersecting)tryPlay(v);else v.pause()}),{threshold:.2});
+  pageObs.observe(track);
+  tiles.forEach((t,i)=>t.addEventListener('click',()=>goTo(i)));
+  document.querySelectorAll('[data-cab]').forEach(b=>b.addEventListener('click',()=>goTo(curChap+Number(b.dataset.cab))));
+  track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();goTo(curChap+(e.key==='ArrowRight'?1:-1))}});
+  document.querySelectorAll('.chap[data-yt] [data-play]').forEach(b=>b.addEventListener('click',()=>{
+    const c=b.closest('.chap');const f=document.createElement('iframe');
+    f.src='https://www.youtube.com/embed/'+encodeURIComponent(c.dataset.yt)+'?autoplay=1&rel=0';
+    f.title='RAMI';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;c.appendChild(f);
+  }));
+
+  /* ---------- sets ---------- */
+  const stage=document.getElementById('setStage');
+  const sImg=document.getElementById('setImg'),sT=document.getElementById('setTitle'),sM=document.getElementById('setMeta'),sTag=document.getElementById('setTag');
+  const rows=[...document.querySelectorAll('.set-row')];let cur=rows[0];
+  const setSrc=r=>r.dataset.sc?'https://w.soundcloud.com/player/?url='+encodeURIComponent('https://api.soundcloud.com/tracks/'+r.dataset.sc)+'&color=%23c9a13b&auto_play=true&visual=true&hide_related=true&show_comments=false':'https://www.youtube.com/embed/'+encodeURIComponent(r.dataset.yt)+'?autoplay=1&rel=0';
+  const setImg=r=>r.dataset.img||('https://i.ytimg.com/vi/'+r.dataset.yt+'/maxresdefault.jpg');
+  const loadSet=()=>{stage.querySelectorAll('iframe').forEach(x=>x.remove());const f=document.createElement('iframe');f.src=setSrc(cur);f.title='RAMI set';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;stage.appendChild(f)};
+  rows.forEach(r=>r.addEventListener('click',()=>{
+    cur=r;rows.forEach(x=>x.classList.toggle('on',x===r));
+    sImg.onerror=function(){this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')};
+    sImg.src=setImg(r);
+    sT.textContent=r.dataset.t;sM.textContent=r.dataset.m;sTag.style.visibility=r===rows[0]?'visible':'hidden';
+    loadSet();stage.scrollIntoView({behavior:'smooth',block:'center'});
+  }));
+  stage.addEventListener('click',()=>{if(!stage.querySelector('iframe'))loadSet()});
+  stage.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!stage.querySelector('iframe')){e.preventDefault();loadSet()}});
+
+  /* ---------- galería ---------- */
+  const strip=document.getElementById('strip');
+  const step=()=>(strip.querySelector('figure')?.getBoundingClientRect().width||300)+14;
+  document.querySelectorAll('.strip-ctl button').forEach(b=>b.addEventListener('click',()=>strip.scrollBy({left:step()*Number(b.dataset.dir),behavior:'smooth'})));
+  strip.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();strip.scrollBy({left:e.key==='ArrowRight'?step():-step(),behavior:'smooth'})}});
+  const lb=document.getElementById('lightbox'),lbImg=lb.querySelector('img');
+  strip.querySelectorAll('figure').forEach(f=>f.addEventListener('click',()=>{lbImg.src=f.querySelector('img').src;lb.classList.add('open')}));
+  lb.addEventListener('click',()=>lb.classList.remove('open'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open')});
+}
+</script>
+</body>
+</html>
