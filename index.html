@@ -74,6 +74,13 @@
   .hd-i b{display:block;font-weight:500;font-size:14px;line-height:1.3}
   .hd-i span{font-size:12px;color:var(--muted)}
   .hd-i em{font-style:normal;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--sun);margin-left:6px}
+  .hd-tours{margin-top:22px;padding:14px 16px;border:1px solid var(--line);background:rgba(5,5,6,.35);backdrop-filter:blur(6px)}
+  .hd-tour{display:flex;align-items:baseline;gap:10px;padding:4px 0;font-size:13px}
+  .hd-tour b{font-weight:600;letter-spacing:.3px}
+  .hd-tour span{color:var(--muted);font-size:12px}
+  .hd-tour em{margin-left:auto;font-style:normal;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--sun)}
+  .hd-mail{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#cfcbc2;transition:color .25s}
+  .hd-mail:hover{color:var(--sun)}
   .hero-dates .hd-book{display:inline-block;margin-top:16px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
   .hero-dates .hd-book:hover{color:var(--sun)}
   .sound{position:absolute;z-index:3;left:50%;bottom:clamp(22px,5vh,44px);transform:translateX(-170%);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#cfcbc2;border:1px solid rgba(239,235,227,.35);background:rgba(5,5,6,.35);padding:6px 12px;border-radius:30px;cursor:pointer}
@@ -257,7 +264,11 @@
       <span class="hd-d">08–10<small>ENE 2027</small></span>
       <span class="hd-i"><b>Buenavida Beach<em data-i18n="festival">Festival</em></b><span>Cartagena</span></span>
     </a>
-    <a class="hd-book" href="#booking" data-i18n="shows_book">Booking →</a>
+    <div class="hd-tours">
+      <div class="hd-tour"><b>USA Tour</b><span>March 2027</span><em>Incoming</em></div>
+      <div class="hd-tour"><b>Europe Tour</b><span>Summer 2027</span><em>Incoming</em></div>
+      <a class="hd-mail" href="mailto:hello@ramimusic.co">For bookings — hello@ramimusic.co</a>
+    </div>
   </aside>
 </header>
 
