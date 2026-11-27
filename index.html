@@ -277,6 +277,7 @@
       <div class="set-list">
         <button class="set-row on" type="button" data-yt="YnNBKyuRV-U" data-t="Aftermath" data-m="Jun 2026 · 52:17"><span class="sd">JUN 2026</span><span class="sv"><b>Aftermath</b><span>Aftermath Col</span></span><span class="sl">52:17</span><span class="si">▶</span></button>
         <button class="set-row" type="button" data-yt="rXj_t457CiE" data-t="Atardeceres del Café" data-m="Host Sessions 1.0 · 58:24"><span class="sd">NOV 2026</span><span class="sv"><b>Atardeceres del Café</b><span>Host Sessions 1.0</span></span><span class="sl">58:24</span><span class="si">▶</span></button>
+        <button class="set-row" type="button" data-sc="2233482806" data-img="https://i1.sndcdn.com/artworks-DEolyz7xaSRwWzqg-RDVQPg-t500x500.png" data-t="COPPADOS Radioshow #012" data-m="SoundCloud · Dic 2025 · 59:59"><span class="sd">DIC 2025</span><span class="sv"><b>COPPADOS Radioshow #012</b><span>SoundCloud · COPPADOS</span></span><span class="sl">59:59</span><span class="si">▶</span></button>
         <button class="set-row" type="button" data-yt="gGwe2Z7dinU" data-t="Palacio de la Gobernación" data-m="Manizales · Oct 2025 · 1:04:44"><span class="sd">OCT 2025</span><span class="sv"><b>Palacio de la Gobernación de Caldas</b><span>La Ciudad El Booth · Manizales</span></span><span class="sl">1:04:44</span><span class="si">▶</span></button>
         <button class="set-row" type="button" data-yt="69JPYhMvmiw" data-t="Piso 3" data-m="Manizales · 1:03:09"><span class="sd">MAR 2025</span><span class="sv"><b>Piso 3</b><span>Manizales, Colombia</span></span><span class="sl">1:03:09</span><span class="si">▶</span></button>
         <button class="set-row" type="button" data-yt="-TLCQI1r-H8" data-t="CasaView Sessions" data-m="Open Decks · Mar 2025 · 1:02:55"><span class="sd">MAR 2025</span><span class="sv"><b>CasaView Sessions</b><span>Open Decks</span></span><span class="sl">1:02:55</span><span class="si">▶</span></button>
@@ -432,10 +433,11 @@
     const img=document.getElementById('setImg'), ttl=document.getElementById('setTitle'), meta=document.getElementById('setMeta'), tag=document.getElementById('setTag');
     const rows=[...document.querySelectorAll('.set-row')];
     let current=rows[0];
+    const setSrc=r=>r.dataset.sc?'https://w.soundcloud.com/player/?url='+encodeURIComponent('https://api.soundcloud.com/tracks/'+r.dataset.sc)+'&color=%23c9a13b&auto_play=true&visual=true&hide_related=true&show_comments=false':'https://www.youtube.com/embed/'+encodeURIComponent(r.dataset.yt)+'?autoplay=1&rel=0';
+    const setImg=r=>r.dataset.img||('https://i.ytimg.com/vi/'+r.dataset.yt+'/maxresdefault.jpg');
     function load(){
-      const id=current.dataset.yt;
       const f=document.createElement('iframe');
-      f.src='https://www.youtube.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';
+      f.src=setSrc(current);
       f.title='RAMI set'; f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.allowFullscreen=true;
       stage.querySelectorAll('iframe').forEach(x=>x.remove()); stage.appendChild(f);
     }
@@ -443,7 +445,7 @@
       current=row; rows.forEach(r=>r.classList.toggle('on',r===row));
       stage.querySelectorAll('iframe').forEach(x=>x.remove());
       img.onerror=function(){this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')};
-      img.src='https://i.ytimg.com/vi/'+row.dataset.yt+'/maxresdefault.jpg';
+      img.src=setImg(row);
       ttl.textContent=row.dataset.t; meta.textContent=row.dataset.m;
       tag.style.visibility=row===rows[0]?'visible':'hidden';
       if(play){ load(); stage.scrollIntoView({behavior:'smooth',block:'center'}); }
