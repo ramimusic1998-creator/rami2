@@ -118,8 +118,6 @@
   #cabina{padding-bottom:clamp(60px,8vw,110px)}
   .cab-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:30px}
   .cab-head p{max-width:46ch;color:#bdb9b0;margin-top:14px}
-  /* letra estirada: se ensancha hacia la derecha y empuja el resto de la palabra */
-  .stretch{display:inline-block;transform:scaleX(var(--k,2.4));transform-origin:left center;margin-right:calc(var(--w,.92em) * (var(--k,2.4) - 1))}
   .cab-nav{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:2px;color:var(--muted)}
   .cab-nav button{width:44px;height:44px;border:1px solid var(--line);background:none;color:var(--text);font-size:16px;cursor:pointer}
   .cab-nav button:hover{border-color:var(--sun);color:var(--sun)}
@@ -299,7 +297,7 @@
   <div class="wrap cab-head">
     <div>
       <div class="label reveal"><b>02</b><span data-i18n="cab_label">Prensa</span></div>
-      <h2 class="h-display reveal" data-i18n-html="cab_title">En c<span class="stretch">a</span>bina</h2>
+      <h2 class="h-display reveal" data-i18n="cab_title">En cabina</h2>
       <p class="reveal" data-i18n="cab_intro">Su música en las cabinas que importan. Momentos reales, sin edición.</p>
     </div>
     <div class="cab-nav"><button type="button" data-cab="-1" aria-label="Anterior">←</button><span id="cabCount">01 / 06</span><button type="button" data-cab="1" aria-label="Siguiente">→</button></div>
@@ -459,7 +457,7 @@
       about_p2:"Alejandro Ramírez Jurado nació en 1998 en Manizales y empezó su carrera en 2020. Viene del rock, el jazz, el reggaetón y el hip hop, y de esa mezcla sale un sonido propio dentro del house.",
       about_p3:"Su música ha sonado en las cabinas de Marco Carola, The Martinez Brothers, Michael Bibi y Joseph Capriati, y ha salido en sellos como 8bit Records, Elrow Music y Armada Music.",
       fact_since:"Desde",fact_labels:"Sellos",fact_beatport:"Beatport House",
-      cab_label:"Prensa",cab_title:'En c<span class="stretch">a</span>bina',cab_intro:"Su música en las cabinas que importan. Momentos reales, sin edición.",
+      cab_label:"Prensa",cab_title:"En cabina",cab_intro:"Su música en las cabinas que importan. Momentos reales, sin edición.",
       cab_musicon:"Su música en la pista de Music On, la fiesta de Marco Carola.",cab_summer:"Verano 2025",cab_summer_p:"Sus tracks sonando en los grandes escenarios de la temporada.",
       sets_title:"Sets completos",sets_latest:"Último set",sets_all:"Todos en YouTube ↗",
       music_title:"Escucha",gallery_title:"Retratos",labels_eyebrow:"Sellos discográficos",labels_more:"+ más",booking_eyebrow:"Booking & prensa",mgmt:"Management"},
@@ -470,7 +468,7 @@
       about_p2:"Alejandro Ramírez Jurado was born in 1998 in Manizales and started his career in 2020. He comes from rock, jazz, reggaeton and hip hop, and that mix shapes a sound of his own within house.",
       about_p3:"His music has been played by Marco Carola, The Martinez Brothers, Michael Bibi and Joseph Capriati, with releases on labels like 8bit Records, Elrow Music and Armada Music.",
       fact_since:"Since",fact_labels:"Labels",fact_beatport:"Beatport House",
-      cab_label:"Press",cab_title:'In the bo<span class="stretch">o</span>th',cab_intro:"His music in the booths that matter. Real moments, unedited.",
+      cab_label:"Press",cab_title:"In the booth",cab_intro:"His music in the booths that matter. Real moments, unedited.",
       cab_musicon:"His music on the Music On dancefloor, Marco Carola’s party.",cab_summer:"Summer 2025",cab_summer_p:"His tracks played on the season’s biggest stages.",
       sets_title:"Full sets",sets_latest:"Latest set",sets_all:"All on YouTube ↗",
       music_title:"Listen",gallery_title:"Portraits",labels_eyebrow:"Record labels",labels_more:"+ more",booking_eyebrow:"Booking & press",mgmt:"Management"}
