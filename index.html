@@ -223,6 +223,10 @@
   .reveal.in{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){.grain,.marquee-track{animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
+<script>
+/* YouTube devuelve una imagen gris de 120 px (sin error) cuando no existe la versión maxres: se cambia a hqdefault */
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.includes('maxresdefault')&&i.naturalWidth<=120)i.src=i.src.replace('maxresdefault','hqdefault')},true);
+</script>
 </head>
 <body>
 <div class="grain"></div>
