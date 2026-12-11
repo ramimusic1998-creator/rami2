@@ -73,6 +73,9 @@
   .hd-d small{display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:1.5px;color:var(--muted);margin-top:5px}
   .hd-i b{display:block;font-weight:500;font-size:14px;line-height:1.3}
   .hd-i span{font-size:12px;color:var(--muted)}
+  .hd-past .hd-d{color:var(--muted)}
+  .hd-past .hd-i b{opacity:.7}
+  .hd-past .hd-i em{color:var(--muted)}
   .hd-i em{font-style:normal;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--sun);margin-left:6px}
   .hd-tours{margin-top:22px;padding:14px 16px;border:1px solid var(--line);background:rgba(5,5,6,.35);backdrop-filter:blur(6px)}
   .hd-tour{display:flex;align-items:baseline;gap:10px;padding:4px 0;font-size:13px}
@@ -260,9 +263,9 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
   </div>
   <aside class="hero-dates" id="shows" aria-label="Próximas fechas">
     <h2><span data-i18n="shows_title">Próximas fechas</span><span>2026 — 27</span></h2>
-    <a class="hd-row" href="https://www.instagram.com/p/DgGmcEPEVSR/" target="_blank" rel="noopener">
+    <a class="hd-row hd-past" href="https://www.instagram.com/p/DgGmcEPEVSR/" target="_blank" rel="noopener">
       <span class="hd-d">07 DIC<small>2026</small></span>
-      <span class="hd-i"><b>La Central</b><span>Pereira · Special guest</span></span>
+      <span class="hd-i"><b>La Central<em data-i18n="past">✓ Realizado</em></b><span>Pereira · Special guest</span></span>
     </a>
     <div class="hd-row">
       <span class="hd-d">25 DIC<small>2026</small></span>
@@ -472,7 +475,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
   const T={
     es:{nav_about:"Sobre",nav_cabina:"En cabina",nav_sets:"Sets",nav_music:"Música",nav_gallery:"Fotos",nav_booking:"Booking",
       hero_kicker:"Nos vemos en la pista",hero_role:"DJ & Productor · Manizales, Colombia",
-      shows_title:"Próximas fechas",tbc:"Por confirmar",shows_book:"Booking →",festival:"Festival",supported:"Apoyado por",
+      shows_title:"Próximas fechas",tbc:"Por confirmar",past:"✓ Realizado",shows_book:"Booking →",festival:"Festival",supported:"Apoyado por",
       about_lead:'Grooves de los 90 con <em>textura de hoy</em>. House, minimal y deep house hechos en Manizales, Colombia.',
       about_p2:"Alejandro Ramírez Jurado nació en 1998 en Manizales y empezó su carrera en 2020. Viene del rock, el jazz, el reggaetón y el hip hop, y de esa mezcla sale un sonido propio dentro del house.",
       about_p3:"Su música ha sonado en las cabinas de Marco Carola, The Martinez Brothers, Michael Bibi y Joseph Capriati, y ha salido en sellos como 8bit Records, Elrow Music y Armada Music.",
@@ -483,7 +486,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
       music_title:"Escucha",gallery_title:"Retratos",labels_eyebrow:"Sellos discográficos",labels_more:"+ más",booking_eyebrow:"Booking & prensa",mgmt:"Management"},
     en:{nav_about:"About",nav_cabina:"In the booth",nav_sets:"Sets",nav_music:"Music",nav_gallery:"Photos",nav_booking:"Booking",
       hero_kicker:"See you on the dancefloor",hero_role:"DJ & Producer · Manizales, Colombia",
-      shows_title:"Upcoming shows",tbc:"To be confirmed",shows_book:"Booking →",festival:"Festival",supported:"Supported by",
+      shows_title:"Upcoming shows",tbc:"To be confirmed",past:"✓ Played",shows_book:"Booking →",festival:"Festival",supported:"Supported by",
       about_lead:'90s grooves with <em>today’s texture</em>. House, minimal and deep house made in Manizales, Colombia.',
       about_p2:"Alejandro Ramírez Jurado was born in 1998 in Manizales and started his career in 2020. He comes from rock, jazz, reggaeton and hip hop, and that mix shapes a sound of his own within house.",
       about_p3:"His music has been played by Marco Carola, The Martinez Brothers, Michael Bibi and Joseph Capriati, with releases on labels like 8bit Records, Elrow Music and Armada Music.",
