@@ -222,6 +222,16 @@
   .mgmt a{color:var(--sun);border-bottom:1px solid transparent;transition:.25s}.mgmt a:hover{border-color:var(--sun)}
   .colophon{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
 
+  .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+  .news-card{display:flex;flex-direction:column;gap:14px;padding:28px;border:1px solid var(--line);background:var(--bg-soft);transition:border-color .3s,transform .3s}
+  .news-card:hover{border-color:var(--sun);transform:translateY(-3px)}
+  .news-card:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+  .news-src{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px;letter-spacing:1.5px;color:var(--sun)}
+  .news-src small{font-size:10px;letter-spacing:1.5px;color:var(--muted)}
+  .news-card h3{font-weight:600;font-size:19px;line-height:1.3}
+  .news-card p{color:var(--muted);font-size:14px;flex:1}
+  .news-go{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text)}
+  .news-card:hover .news-go{color:var(--sun)}
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.16,.8,.3,1),transform .9s cubic-bezier(.16,.8,.3,1)}
   .reveal.in{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){.grain,.marquee-track{animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
@@ -241,6 +251,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
       <div class="nav-links">
         <a href="#about" data-i18n="nav_about">Sobre</a>
         <a href="#cabina" data-i18n="nav_cabina">En cabina</a>
+        <a href="#news" data-i18n="nav_news">Noticias</a>
         <a href="#sets" data-i18n="nav_sets">Sets</a>
         <a href="#music" data-i18n="nav_music">Música</a>
         <a href="#gallery" data-i18n="nav_gallery">Fotos</a>
@@ -378,9 +389,31 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
 </section>
 
 <!-- SETS -->
+<!-- NOTICIAS -->
+<section id="news" style="padding-top:0">
+  <div class="wrap">
+    <div class="label reveal"><b>03</b><span data-i18n="nav_news">Noticias</span></div>
+    <h2 class="h-display reveal" data-i18n="news_title" style="margin-bottom:40px">En los medios</h2>
+    <div class="news-grid">
+      <a class="news-card reveal" href="https://www.instagram.com/p/DgyNm4hkm9T/" target="_blank" rel="noopener">
+        <span class="news-src">@cuartoplano_<small>DIC 2026</small></span>
+        <h3 data-i18n="news1_t">RAMI, en el line up de Buenavida Beach 2027</h3>
+        <p data-i18n="news1_p">Cuarto Plano anuncia a RAMI en el cartel del festival, en Cartagena.</p>
+        <span class="news-go" data-i18n="news_go">Ver en Instagram ↗</span>
+      </a>
+      <a class="news-card reveal" href="https://www.instagram.com/p/DgvteypmjD_/" target="_blank" rel="noopener">
+        <span class="news-src">@colombia_elec<small>DIC 2026</small></span>
+        <h3 data-i18n="news2_t">RAMI, en la guía de artistas de Buenavida Beach 2027</h3>
+        <p data-i18n="news2_p">Colombia Electrónica incluye a RAMI en su guía de artistas del festival.</p>
+        <span class="news-go" data-i18n="news_go">Ver en Instagram ↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <section id="sets">
   <div class="wrap">
-    <div class="label reveal"><b>03</b><span data-i18n="nav_sets">Sets</span></div>
+    <div class="label reveal"><b>04</b><span data-i18n="nav_sets">Sets</span></div>
     <h2 class="h-display reveal" data-i18n="sets_title" style="margin-bottom:40px">Sets completos</h2>
     <div class="reveal">
       <div class="set-stage" id="setStage" role="button" tabindex="0" aria-label="Reproducir set">
@@ -406,7 +439,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
 <!-- MUSIC -->
 <section id="music" style="padding-top:0">
   <div class="wrap">
-    <div class="label reveal"><b>04</b><span data-i18n="nav_music">Música</span></div>
+    <div class="label reveal"><b>05</b><span data-i18n="nav_music">Música</span></div>
     <h2 class="h-display reveal" data-i18n="music_title" style="margin-bottom:40px">Escucha</h2>
     <div class="player-grid reveal">
       <iframe style="height:352px" src="https://open.spotify.com/embed/artist/69JMnvEdSQznAmeSWKH8kQ?utm_source=generator&theme=0" loading="lazy" title="Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
@@ -424,7 +457,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
 <!-- GALLERY -->
 <section id="gallery" style="padding-top:0">
   <div class="wrap row-head">
-    <div><div class="label reveal"><b>05</b><span data-i18n="nav_gallery">Fotos</span></div>
+    <div><div class="label reveal"><b>06</b><span data-i18n="nav_gallery">Fotos</span></div>
     <h2 class="h-display reveal" data-i18n="gallery_title">Retratos</h2></div>
     <div class="strip-ctl"><button type="button" data-dir="-1" aria-label="Anterior">←</button><button type="button" data-dir="1" aria-label="Siguiente">→</button></div>
   </div>
@@ -443,7 +476,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
 <!-- LABELS -->
 <section id="labels" style="padding-top:0">
   <div class="wrap">
-    <div class="label reveal"><b>06</b><span data-i18n="labels_eyebrow">Sellos discográficos</span></div>
+    <div class="label reveal"><b>07</b><span data-i18n="labels_eyebrow">Sellos discográficos</span></div>
     <p class="labels reveal"><span>8bit Records</span> <i>/</i> <span>Elrow Music</span> <i>/</i> <span>Armada Music</span> <i>/</i> <span>La Zic Records</span> <i>/</i> <span>Distance</span> <i>/</i> <span>Under No Illusion</span> <i>/</i> <span>Dirtyclub</span></p>
   </div>
 </section>
@@ -482,6 +515,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
       fact_since:"Desde",fact_labels:"Sellos",fact_beatport:"Beatport House",
       cab_label:"Prensa",cab_hud:"La música de RAMI en cabina",cab_title:"En cabina",cab_intro:"Su música en las cabinas que importan. Momentos reales, sin edición.",
       cab_musicon:"Su música en la pista de Music On, la fiesta de Marco Carola.",cab_franky:"Tocando «Can You Feel It».",
+      nav_news:"Noticias",news_title:"En los medios",news_go:"Ver en Instagram ↗",news1_t:"RAMI, en el line up de Buenavida Beach 2027",news1_p:"Cuarto Plano anuncia a RAMI en el cartel del festival, en Cartagena.",news2_t:"RAMI, en la guía de artistas de Buenavida Beach 2027",news2_p:"Colombia Electrónica incluye a RAMI en su guía de artistas del festival.",
       sets_title:"Sets completos",sets_latest:"Último set",sets_all:"Todos en YouTube ↗",
       music_title:"Escucha",gallery_title:"Retratos",labels_eyebrow:"Sellos discográficos",labels_more:"+ más",booking_eyebrow:"Booking & prensa",mgmt:"Management"},
     en:{nav_about:"About",nav_cabina:"In the booth",nav_sets:"Sets",nav_music:"Music",nav_gallery:"Photos",nav_booking:"Booking",
@@ -493,6 +527,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
       fact_since:"Since",fact_labels:"Labels",fact_beatport:"Beatport House",
       cab_label:"Press",cab_hud:"RAMI’s music in the booth",cab_title:"In the booth",cab_intro:"His music in the booths that matter. Real moments, unedited.",
       cab_musicon:"His music on the Music On dancefloor, Marco Carola’s party.",cab_franky:"Playing «Can You Feel It».",
+      nav_news:"News",news_title:"In the press",news_go:"View on Instagram ↗",news1_t:"RAMI joins the Buenavida Beach 2027 line up",news1_p:"Cuarto Plano announces RAMI on the festival bill in Cartagena.",news2_t:"RAMI in the Buenavida Beach 2027 artist guide",news2_p:"Colombia Electrónica features RAMI in its festival artist guide.",
       sets_title:"Full sets",sets_latest:"Latest set",sets_all:"All on YouTube ↗",
       music_title:"Listen",gallery_title:"Portraits",labels_eyebrow:"Record labels",labels_more:"+ more",booking_eyebrow:"Booking & press",mgmt:"Management"}
   };
