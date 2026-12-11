@@ -227,6 +227,7 @@
   .news-card:hover{border-color:var(--sun);transform:translateY(-3px)}
   .news-card:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
   .news-img{position:relative;aspect-ratio:16/9;margin:-28px -28px 6px;overflow:hidden;background:#000 center/cover no-repeat;border-bottom:1px solid var(--line)}
+  .news-img.news-img--cover img{object-fit:cover;object-position:50% 30%}
   .news-img::before{content:"";position:absolute;inset:-30px;background:inherit;filter:blur(22px) brightness(.55)}
   .news-img img{position:relative;width:100%;height:100%;object-fit:contain;transition:transform .6s cubic-bezier(.16,.8,.3,1)}
   .news-card:hover .news-img img{transform:scale(1.03)}
@@ -399,6 +400,13 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
     <div class="label reveal"><b>03</b><span data-i18n="nav_news">Noticias</span></div>
     <h2 class="h-display reveal" data-i18n="news_title" style="margin-bottom:40px">En los medios</h2>
     <div class="news-grid">
+      <a class="news-card reveal" href="https://www.elpais.com.co/entretenimiento/buena-vida-beach-revela-su-cartel-completo-para-2027-con-michael-bibi-luciano-y-paco-osuna-en-cartagena-1147.html" target="_blank" rel="noopener">
+        <div class="news-img news-img--cover"><img src="assets/photos/img-4157.jpg" alt="RAMI, retrato" loading="lazy"></div>
+        <span class="news-src">El País · Cali<small>DIC 2026</small></span>
+        <h3 data-i18n="news3_t">RAMI, entre el talento nacional de Buenavida Beach 2027</h3>
+        <p data-i18n="news3_p">El diario El País incluye a RAMI en el talento nacional del cartel del festival.</p>
+        <span class="news-go" data-i18n="news_go_web">Leer en El País ↗</span>
+      </a>
       <a class="news-card reveal" href="https://www.instagram.com/p/DgyNm4hkm9T/" target="_blank" rel="noopener">
         <div class="news-img" style="background-image:url(assets/media/news/cuartoplano-bvb2027-rami.jpg)"><img src="assets/media/news/cuartoplano-bvb2027-rami.jpg" width="1200" height="469" alt="Cuarto Plano presenta a RAMI en el line up de Buenavida Beach 2027" loading="lazy"></div>
         <span class="news-src">@cuartoplano_<small>DIC 2026</small></span>
@@ -521,7 +529,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
       fact_since:"Desde",fact_labels:"Sellos",fact_beatport:"Beatport House",
       cab_label:"Prensa",cab_hud:"La música de RAMI en cabina",cab_title:"En cabina",cab_intro:"Su música en las cabinas que importan. Momentos reales, sin edición.",
       cab_musicon:"Su música en la pista de Music On, la fiesta de Marco Carola.",cab_franky:"Tocando «Can You Feel It».",
-      nav_news:"Noticias",news_title:"En los medios",news_go:"Ver en Instagram ↗",news1_t:"RAMI, en el line up de Buenavida Beach 2027",news1_p:"Cuarto Plano anuncia a RAMI en el cartel del festival, en Cartagena.",news2_t:"RAMI, en la guía de artistas de Buenavida Beach 2027",news2_p:"Colombia Electrónica incluye a RAMI en su guía de artistas del festival.",
+      nav_news:"Noticias",news_title:"En los medios",news_go:"Ver en Instagram ↗",news_go_web:"Leer en El País ↗",news3_t:"RAMI, entre el talento nacional de Buenavida Beach 2027",news3_p:"El diario El País incluye a RAMI en el talento nacional del cartel del festival.",news1_t:"RAMI, en el line up de Buenavida Beach 2027",news1_p:"Cuarto Plano anuncia a RAMI en el cartel del festival, en Cartagena.",news2_t:"RAMI, en la guía de artistas de Buenavida Beach 2027",news2_p:"Colombia Electrónica incluye a RAMI en su guía de artistas del festival.",
       sets_title:"Sets completos",sets_latest:"Último set",sets_all:"Todos en YouTube ↗",
       music_title:"Escucha",gallery_title:"Retratos",labels_eyebrow:"Sellos discográficos",labels_more:"+ más",booking_eyebrow:"Booking & prensa",mgmt:"Management"},
     en:{nav_about:"About",nav_cabina:"In the booth",nav_sets:"Sets",nav_music:"Music",nav_gallery:"Photos",nav_booking:"Booking",
@@ -533,7 +541,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
       fact_since:"Since",fact_labels:"Labels",fact_beatport:"Beatport House",
       cab_label:"Press",cab_hud:"RAMI’s music in the booth",cab_title:"In the booth",cab_intro:"His music in the booths that matter. Real moments, unedited.",
       cab_musicon:"His music on the Music On dancefloor, Marco Carola’s party.",cab_franky:"Playing «Can You Feel It».",
-      nav_news:"News",news_title:"In the press",news_go:"View on Instagram ↗",news1_t:"RAMI joins the Buenavida Beach 2027 line up",news1_p:"Cuarto Plano announces RAMI on the festival bill in Cartagena.",news2_t:"RAMI in the Buenavida Beach 2027 artist guide",news2_p:"Colombia Electrónica features RAMI in its festival artist guide.",
+      nav_news:"News",news_title:"In the press",news_go:"View on Instagram ↗",news_go_web:"Read on El País ↗",news3_t:"RAMI among the national talent at Buenavida Beach 2027",news3_p:"Colombian newspaper El País lists RAMI among the national talent on the festival bill.",news1_t:"RAMI joins the Buenavida Beach 2027 line up",news1_p:"Cuarto Plano announces RAMI on the festival bill in Cartagena.",news2_t:"RAMI in the Buenavida Beach 2027 artist guide",news2_p:"Colombia Electrónica features RAMI in its festival artist guide.",
       sets_title:"Full sets",sets_latest:"Latest set",sets_all:"All on YouTube ↗",
       music_title:"Listen",gallery_title:"Portraits",labels_eyebrow:"Record labels",labels_more:"+ more",booking_eyebrow:"Booking & press",mgmt:"Management"}
   };
