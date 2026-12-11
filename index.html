@@ -113,9 +113,31 @@
 
   /* ABOUT — editorial */
   .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:end}
-  .about-photo{position:relative;aspect-ratio:4/5;overflow:hidden}
-  .about-photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)}
-  .about-photo figcaption{position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#d8d4cb}
+  .about-photo{position:relative;aspect-ratio:4/5;margin-right:16px;margin-bottom:16px}
+  .ap-tilt{position:absolute;inset:0;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.16,.8,.3,1);will-change:transform}
+  .ap-frame{position:absolute;inset:0;border:1px solid var(--sun);transform:translate(16px,16px);transition:transform .6s cubic-bezier(.16,.8,.3,1)}
+  .about-photo:hover .ap-frame{transform:translate(8px,8px)}
+  .ap-media{position:absolute;inset:0;overflow:hidden;background:#000;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+  .ap-media img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08);transform:scale(1.02);transition:filter .9s ease,transform 1.2s cubic-bezier(.16,.8,.3,1)}
+  .about-photo:hover .ap-media img{filter:grayscale(.2) contrast(1.08);transform:scale(1.07)}
+  .ap-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,11,.8) 0%,rgba(10,10,11,0) 38%),radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(10,10,11,.45))}
+  .ap-glare{position:absolute;inset:0;z-index:1;background:radial-gradient(circle at var(--gx,50%) var(--gy,25%),rgba(255,255,255,.22),transparent 45%);opacity:0;transition:opacity .5s;mix-blend-mode:overlay;pointer-events:none}
+  .about-photo:hover .ap-glare{opacity:1}
+  .ap-c{position:absolute;width:20px;height:20px;border:0 solid var(--sun);z-index:2;transition:all .5s cubic-bezier(.16,.8,.3,1)}
+  .ap-tl{top:14px;left:14px;border-top-width:1.5px;border-left-width:1.5px}
+  .ap-tr{top:14px;right:14px;border-top-width:1.5px;border-right-width:1.5px}
+  .ap-bl{bottom:14px;left:14px;border-bottom-width:1.5px;border-left-width:1.5px}
+  .ap-br{bottom:14px;right:14px;border-bottom-width:1.5px;border-right-width:1.5px}
+  .about-photo:hover .ap-tl{top:20px;left:20px}.about-photo:hover .ap-tr{top:20px;right:20px}.about-photo:hover .ap-bl{bottom:20px;left:20px}.about-photo:hover .ap-br{bottom:20px;right:20px}
+  .ap-cap{position:absolute;left:44px;right:44px;bottom:20px;z-index:2;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#e9e5dc}
+  .ap-cap span:last-child{color:var(--sun)}
+  .ap-badge{position:absolute;top:-38px;right:-40px;width:116px;height:116px;z-index:3;animation:apSpin 18s linear infinite}
+  .ap-badge-bg{fill:var(--bg);stroke:var(--line)}
+  .ap-badge text{fill:var(--text);font-family:Inter,sans-serif;font-size:8.6px;font-weight:500}
+  .ap-badge-dot{fill:var(--sun)}
+  @keyframes apSpin{to{transform:rotate(360deg)}}
+  @media(max-width:860px){.ap-badge{top:-30px;right:-10px;width:92px;height:92px}.about-photo{margin-right:10px}.ap-frame{transform:translate(10px,10px)}}
+  @media(prefers-reduced-motion:reduce){.ap-badge{animation:none}.ap-tilt{transition:none}}
   .about-lead{font-size:clamp(26px,3.2vw,42px);line-height:1.18;font-weight:300;letter-spacing:-.01em;text-wrap:balance}
   .about-lead em{font-style:normal;color:var(--sun)}
   .about-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:36px;color:#c9c5bc;font-size:15px}
@@ -311,8 +333,22 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
 <!-- ABOUT -->
 <section id="about">
   <div class="wrap about">
-    <figure class="about-photo reveal">
-      <img src="assets/photos/img-4157.jpg" alt="RAMI, retrato" loading="lazy">
+    <figure class="about-photo reveal" id="aboutPhoto">
+      <div class="ap-tilt">
+        <span class="ap-frame" aria-hidden="true"></span>
+        <div class="ap-media">
+          <img src="assets/photos/img-4157.jpg" alt="RAMI, retrato" loading="lazy">
+          <span class="ap-glare" aria-hidden="true"></span>
+        </div>
+        <span class="ap-c ap-tl" aria-hidden="true"></span><span class="ap-c ap-tr" aria-hidden="true"></span><span class="ap-c ap-bl" aria-hidden="true"></span><span class="ap-c ap-br" aria-hidden="true"></span>
+        <figcaption class="ap-cap"><span>RAMI · Manizales, CO</span><span>05°04′N 75°31′W</span></figcaption>
+      </div>
+      <svg class="ap-badge" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="apCircle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+        <circle cx="60" cy="60" r="58" class="ap-badge-bg"/>
+        <text><textPath href="#apCircle" textLength="272" lengthAdjust="spacing">HOUSE · MINIMAL · DEEP HOUSE · DJ &amp; PRODUCER ·</textPath></text>
+        <circle cx="60" cy="60" r="5" class="ap-badge-dot"/>
+      </svg>
     </figure>
     <div class="reveal">
       <div class="label"><b>01</b><span data-i18n="nav_about">Sobre</span></div>
@@ -564,6 +600,13 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
   /* ---------- reveal ---------- */
   const revealObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealObs.unobserve(e.target)}}),{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+  (()=>{const f=document.getElementById('aboutPhoto');if(!f||!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const t=f.querySelector('.ap-tilt');
+    f.addEventListener('pointermove',e=>{const r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      t.style.setProperty('--ry',((x-.5)*10).toFixed(2)+'deg');t.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg');
+      t.style.setProperty('--gx',(x*100).toFixed(1)+'%');t.style.setProperty('--gy',(y*100).toFixed(1)+'%')});
+    f.addEventListener('pointerleave',()=>{t.style.setProperty('--rx','0deg');t.style.setProperty('--ry','0deg')});
+  })();
 
   /* ---------- hero: autoplay de respaldo ---------- */
   const hv=document.getElementById('heroVideo');
