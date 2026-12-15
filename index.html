@@ -106,6 +106,16 @@
   .marquee-track span:hover{opacity:1;color:var(--sun)}
   @keyframes scroll{to{transform:translateX(-50%)}}
 
+  .epk-box{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border:1px solid rgba(239,235,227,.14);border-radius:14px;overflow:hidden;background:#0e0e0f}
+  .epk-box>img{width:100%;height:100%;min-height:360px;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+  .epk-in{padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:center}
+  .epk-in p{color:var(--muted);max-width:460px;margin:18px 0 28px;line-height:1.6}
+  .epk-btns{display:flex;flex-wrap:wrap;gap:10px}
+  .epk-b{padding:13px 22px;border-radius:999px;border:1px solid rgba(239,235,227,.3);font-size:12px;letter-spacing:.14em;text-transform:uppercase;transition:border-color .3s,color .3s}
+  .epk-b:hover{border-color:var(--sun);color:var(--sun)}
+  .epk-b.gold{background:var(--sun);border-color:var(--sun);color:#0a0a0b;font-weight:600}
+  .epk-b.gold:hover{color:#0a0a0b;filter:brightness(1.1)}
+  @media (max-width:760px){.epk-box{grid-template-columns:1fr}.epk-box>img{min-height:0;aspect-ratio:4/3}}
   section{padding:clamp(80px,11vw,140px) 0}
   .label{display:flex;gap:14px;align-items:baseline;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
   .label b{color:var(--sun);font-weight:500}
@@ -283,7 +293,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
         <a href="#music" data-i18n="nav_music">Música</a>
         <a href="#gallery" data-i18n="nav_gallery">Fotos</a>
         <a href="#booking" data-i18n="nav_booking">Booking</a>
-        <a href="epk/" style="color:var(--sun);opacity:1">EPK</a>
+        <a href="#epk" style="color:var(--sun);opacity:1">EPK</a>
       </div>
       <div class="lang-toggle"><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
     </div>
@@ -572,6 +582,25 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
   </div>
 </section>
 
+<!-- EPK -->
+<section id="epk" style="padding-top:0">
+  <div class="wrap">
+    <div class="epk-box reveal">
+      <img src="assets/photos/img-4158.jpg" alt="RAMI" loading="lazy">
+      <div class="epk-in">
+        <div class="label"><b>08</b><span data-i18n="epk_eyebrow">Para promotores y bookers</span></div>
+        <h2 class="h-display">EPK 2026</h2>
+        <p data-i18n="epk_text">Todo lo que necesitas para programar a RAMI en un solo documento: bio, supports, clips en cabina, sellos, fechas, rider técnico y contacto.</p>
+        <div class="epk-btns">
+          <a class="epk-b gold" href="assets/RAMI-EPK-2026.pdf" target="_blank" rel="noopener" data-i18n="epk_open">Ver EPK (PDF) ↗</a>
+          <a class="epk-b" href="assets/RAMI-EPK-2026.pdf" download="RAMI EPK 2026.pdf" data-i18n="epk_dl">Descargar ↓</a>
+          <a class="epk-b" href="https://drive.google.com/drive/folders/1scnqB1f_2W4_KpdvScR5Q6Gd19Pqsa1p" target="_blank" rel="noopener" data-i18n="epk_photos">Fotos de prensa HQ ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- BOOKING -->
 <footer id="booking">
   <div class="wrap">
@@ -597,7 +626,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
 {
   /* ---------- i18n ---------- */
   const T={
-    es:{nav_about:"Sobre",nav_cabina:"En cabina",nav_sets:"Sets",nav_music:"Música",nav_gallery:"Fotos",nav_booking:"Booking",
+    es:{nav_about:"Sobre",nav_cabina:"En cabina",nav_sets:"Sets",nav_music:"Música",nav_gallery:"Fotos",nav_booking:"Booking",epk_eyebrow:"Para promotores y bookers",epk_text:"Todo lo que necesitas para programar a RAMI en un solo documento: bio, supports, clips en cabina, sellos, fechas, rider técnico y contacto.",epk_open:"Ver EPK (PDF) ↗",epk_dl:"Descargar ↓",epk_photos:"Fotos de prensa HQ ↗",
       hero_kicker:"Nos vemos en la pista",hero_role:"DJ & Productor · Manizales, Colombia",
       shows_title:"Próximas fechas",tbc:"Por confirmar",past:"✓ Realizado",shows_book:"Booking →",festival:"Festival",supported:"Apoyado por",
       about_lead:'Grooves de los 90 con <em>textura de hoy</em>. House, minimal y deep house hechos en Manizales, Colombia.',
@@ -609,7 +638,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
       nav_news:"Noticias",news_title:"En los medios",news_go:"Ver en Instagram ↗",news_go_web:"Leer en El País ↗",news3_t:"RAMI, entre el talento nacional de Buenavida Beach 2027",news3_p:"El diario El País incluye a RAMI en el talento nacional del cartel del festival.",news1_t:"RAMI, en el line up de Buenavida Beach 2027",news1_p:"Cuarto Plano anuncia a RAMI en el cartel del festival, en Cartagena.",news2_t:"RAMI, en la guía de artistas de Buenavida Beach 2027",news2_p:"Colombia Electrónica incluye a RAMI en su guía de artistas del festival.",
       sets_title:"Sets completos",sets_latest:"Último set",sets_all:"Todos en YouTube ↗",
       music_title:"Escucha",gallery_title:"Retratos",labels_eyebrow:"Sellos discográficos",labels_more:"+ más",booking_eyebrow:"Booking & prensa",mgmt:"Management"},
-    en:{nav_about:"About",nav_cabina:"In the booth",nav_sets:"Sets",nav_music:"Music",nav_gallery:"Photos",nav_booking:"Booking",
+    en:{nav_about:"About",nav_cabina:"In the booth",nav_sets:"Sets",nav_music:"Music",nav_gallery:"Photos",nav_booking:"Booking",epk_eyebrow:"For promoters & bookers",epk_text:"Everything you need to book RAMI in one document: bio, supports, booth clips, labels, dates, technical rider and contact.",epk_open:"View EPK (PDF) ↗",epk_dl:"Download ↓",epk_photos:"HQ press photos ↗",
       hero_kicker:"See you on the dancefloor",hero_role:"DJ & Producer · Manizales, Colombia",
       shows_title:"Upcoming shows",tbc:"To be confirmed",past:"✓ Played",shows_book:"Booking →",festival:"Festival",supported:"Supported by",
       about_lead:'90s grooves with <em>today’s texture</em>. House, minimal and deep house made in Manizales, Colombia.',
