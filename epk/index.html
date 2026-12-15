@@ -188,16 +188,11 @@
   @media(max-width:820px){.shows{grid-template-columns:1fr}}
 
   /* ---------- listen ---------- */
-  .listen{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;margin-top:40px}
-  .sets a{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);transition:.3s}
-  .sets a:hover{color:var(--sun);padding-left:10px}
-  .sets .i{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px}
-  .sets a:hover .i{border-color:var(--sun);background:var(--sun);color:var(--bg)}
-  .sets b{font-weight:600}
-  .sets small{display:block;color:var(--muted);font-size:12.5px}
-  .sets .du{font-family:var(--mono);font-size:11px;color:var(--muted)}
-  .embed{border-radius:12px;overflow:hidden;border:1px solid var(--line);min-height:352px;background:var(--bg-soft)}
-  .embed iframe{width:100%;height:352px;border:0;display:block}
+  .listen{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+  .lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--muted)}
+  .lh a:hover{color:var(--sun)}
+  .embed{border-radius:12px;overflow:hidden;border:1px solid var(--line);height:460px;background:var(--bg-soft)}
+  .embed iframe{width:100%;height:100%;border:0;display:block}
   @media(max-width:900px){.listen{grid-template-columns:1fr}}
 
   /* ---------- press shots ---------- */
@@ -444,14 +439,14 @@
     <div class="label reveal"><b>06</b><span data-i18n="n_listen">Listen</span></div>
     <h2 class="h-display reveal" data-i18n="li_title">Hear him play</h2>
     <div class="listen">
-      <div class="sets reveal">
-        <a href="https://www.youtube.com/watch?v=YnNBKyuRV-U" target="_blank" rel="noopener"><span class="i">▶</span><span><b>Aftermath</b><small>Aftermath Col · Jun 2026</small></span><span class="du">52:17</span></a>
-        <a href="https://www.youtube.com/watch?v=rXj_t457CiE" target="_blank" rel="noopener"><span class="i">▶</span><span><b>Atardeceres del Café</b><small>Host Sessions 1.0 · Nov 2026</small></span><span class="du">58:24</span></a>
-        <a href="https://soundcloud.com/rami_music_col" target="_blank" rel="noopener"><span class="i">▶</span><span><b>COPPADOS Radioshow #012</b><small>SoundCloud · Dec 2025</small></span><span class="du">59:59</span></a>
-        <a href="https://www.youtube.com/watch?v=gGwe2Z7dinU" target="_blank" rel="noopener"><span class="i">▶</span><span><b>Palacio de la Gobernación de Caldas</b><small>La Ciudad El Booth · Oct 2025</small></span><span class="du">1:04:44</span></a>
-        <a href="https://www.youtube.com/@rami_music" target="_blank" rel="noopener"><span class="i">↗</span><span><b data-i18n="li_all">All sets on YouTube</b><small>@rami_music</small></span><span class="du"></span></a>
+      <div class="reveal">
+        <div class="lh"><span class="mono">Sets</span><a href="https://soundcloud.com/rami_music_col" target="_blank" rel="noopener" class="mono" data-i18n="li_sc">SoundCloud ↗</a></div>
+        <div class="embed" data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/rami_music_col&color=%23c9a13b&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=true" data-title="SoundCloud"></div>
       </div>
-      <div class="embed reveal" id="spEmbed" data-src="https://open.spotify.com/embed/artist/69JMnvEdSQznAmeSWKH8kQ?utm_source=generator&theme=0"></div>
+      <div class="reveal">
+        <div class="lh"><span class="mono" data-i18n="li_music">Music</span><a href="https://open.spotify.com/intl-es/artist/69JMnvEdSQznAmeSWKH8kQ" target="_blank" rel="noopener" class="mono">Spotify ↗</a></div>
+        <div class="embed" data-src="https://open.spotify.com/embed/artist/69JMnvEdSQznAmeSWKH8kQ?utm_source=generator&theme=0" data-title="Spotify"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -565,7 +560,7 @@
       t_sets:"Sets extendidos",b_copy:"Copiar bio",b_drive:"Carpeta de prensa ↗",
       l_title:"Sus sellos",hl1:"«No Sense EP» con Manu Dadamo y Jonny Haddy — sale el 25 de diciembre de 2026 en el sello de Nick Curly.",hl1s:"Próximo lanzamiento",hl2:"Mellizos, Rami — «Can't Get Enough» en elrow, y un #1 en el chart de elrow Limited.",hl3:"Reproducciones de «Back 2 Tha Funk», su tema más escuchado.",
       sh_title:"En la ruta",sh_up:"Próximas",sh_past:"Pasadas destacadas",t_conf:"Confirmado",t_dates:"Fechas en booking",t_open:"Fechas abiertas",
-      li_title:"Escúchalo",li_all:"Todos los sets en YouTube",p_title:"Fotos de prensa",p_all:"Descargar todas — HQ ↗",
+      li_title:"Escúchalo",li_music:"Música",p_title:"Fotos de prensa",p_all:"Descargar todas — HQ ↗",
       r_label:"Rider técnico",r_cdj:"o CDJ-2000NXS2 · firmware actualizado",r_mix:"o DJM-900NXS2",r_mon:"Monitores de cabina de alta calidad",r_mon2:"Control de volumen independiente, a la altura del oído",r_ext:"Soporte para laptop",r_ext2:"Solo si se requiere · espacio para audífonos",r_notes:"Notas",r_n1:"Todo el equipo debe estar en perfecto estado.",r_n2:"Cualquier cambio debe ser aprobado con anticipación por el artista o el management.",r_copy:"Copiar rider",
       c_label:"Contacto",c_title:"Contrata a RAMI",c_book:"Bookings y tours",c_write:"Escribir ↗",c_copy:"Copiar",c_enq:"Consultas",c_enq2:"Prensa y general",c_top:"Volver arriba ↑",close:"Cerrar ✕",copied:"Copiado"}
   };
@@ -642,7 +637,7 @@
   $$('#gal figure').forEach(f=>f.addEventListener('click',e=>{if(e.target.closest('a'))return;const i=f.querySelector('img');openLB('<img src="'+i.src+'" alt="">',i.alt)}));
 
   /* ---------- spotify lazy ---------- */
-  const sp=$('#spEmbed');new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){sp.innerHTML='<iframe src="'+sp.dataset.src+'" loading="lazy" title="Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';o.disconnect()}},{rootMargin:'300px'}).observe(sp);
+  $$('.embed[data-src]').forEach(em=>new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){em.innerHTML='<iframe src="'+em.dataset.src+'" loading="lazy" title="'+em.dataset.title+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';o.disconnect()}},{rootMargin:'300px'}).observe(em));
 
   /* ---------- copy ---------- */
   const toast=$('#toast');let tt;
