@@ -50,6 +50,23 @@
   .lang-toggle button{background:none;border:0;color:var(--text);font:600 11px Inter,sans-serif;letter-spacing:1px;padding:5px 10px;border-radius:40px;cursor:pointer;opacity:.6}
   .lang-toggle button.active{background:var(--text);color:var(--bg);opacity:1}
   @media(max-width:900px){.nav-links{display:none}}
+  /* menú del celular */
+  .menu-btn{display:none;align-items:center;gap:10px;background:none;border:1px solid var(--line);border-radius:40px;padding:7px 12px 7px 14px;color:var(--text);font:600 11px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
+  .menu-btn i{position:relative;display:block;width:16px;height:8px}
+  .menu-btn i:before,.menu-btn i:after{content:"";position:absolute;left:0;right:0;height:1.5px;background:currentColor;transition:transform .35s,top .35s}
+  .menu-btn i:before{top:0}.menu-btn i:after{top:6.5px}
+  .menu-open .menu-btn i:before{top:3.25px;transform:rotate(45deg)}.menu-open .menu-btn i:after{top:3.25px;transform:rotate(-45deg)}
+  @media(max-width:900px){.menu-btn{display:flex}.nav-right{gap:10px}}
+  .menu{position:fixed;inset:0;z-index:49;background:rgba(6,6,7,.97);display:flex;flex-direction:column;justify-content:center;padding:90px clamp(24px,7vw,48px) 40px;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+  .menu-open .menu{visibility:visible;opacity:1;transition:opacity .35s}
+  .menu:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+  .menu-tag{font:20px "VT323",monospace;color:var(--sun);letter-spacing:2px;margin-bottom:18px}
+  .menu a{display:flex;align-items:baseline;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font:800 clamp(26px,8vw,40px)/1.05 Inter,sans-serif;letter-spacing:-.5px;text-transform:uppercase;color:var(--text);transform:translateY(14px);opacity:0;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .5s}
+  .menu a small{font:16px "VT323",monospace;color:var(--muted,#8a857c);letter-spacing:1px;min-width:28px}
+  .menu a.menu-epk{color:var(--sun)}
+  .menu-open .menu a{transform:none;opacity:1}
+  .menu-open .menu a:nth-child(2){transition-delay:.03s}.menu-open .menu a:nth-child(3){transition-delay:.06s}.menu-open .menu a:nth-child(4){transition-delay:.09s}.menu-open .menu a:nth-child(5){transition-delay:.12s}.menu-open .menu a:nth-child(6){transition-delay:.15s}.menu-open .menu a:nth-child(7){transition-delay:.18s}.menu-open .menu a:nth-child(8){transition-delay:.21s}.menu-open .menu a:nth-child(9){transition-delay:.24s}
+  .menu-mail{margin-top:26px;font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.7}
 
   /* HERO — video vertical + fechas superpuestas a la derecha */
   .hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:#050506}
@@ -297,9 +314,41 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
         <a href="#epk" style="color:var(--sun);opacity:1">EPK</a>
       </div>
       <div class="lang-toggle"><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span data-i18n="nav_menu">Menú</span><i aria-hidden="true"></i></button>
     </div>
   </div>
 </nav>
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu-tag">▶ MENU · CH 03</div>
+  <a href="#about"><small>01</small><span data-i18n="nav_about">Sobre</span></a>
+  <a href="#cabina"><small>02</small><span data-i18n="nav_cabina">En cabina</span></a>
+  <a href="#news"><small>03</small><span data-i18n="nav_news">Noticias</span></a>
+  <a href="#sets"><small>04</small><span data-i18n="nav_sets">Sets</span></a>
+  <a href="#music"><small>05</small><span data-i18n="nav_music">Música</span></a>
+  <a href="#gallery"><small>06</small><span data-i18n="nav_gallery">Fotos</span></a>
+  <a href="#booking"><small>07</small><span data-i18n="nav_booking">Booking</span></a>
+  <a href="#epk" class="menu-epk"><small>08</small><span>EPK</span></a>
+  <p class="menu-mail">hello@ramimusic.co</p>
+</div>
+<script>
+(() => {
+  const html = document.documentElement, btn = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
+  const set = open => {
+    html.classList.toggle('menu-open', open);
+    btn.setAttribute('aria-expanded', open); menu.setAttribute('aria-hidden', !open);
+    document.getElementById('nav').classList.toggle('solid', open || scrollY > 40);
+    if (window.lenis) open ? window.lenis.stop() : window.lenis.start();
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  btn.addEventListener('click', () => set(!html.classList.contains('menu-open')));
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    set(false);
+    if (t) { e.preventDefault(); if (window.lenis) window.lenis.scrollTo(t, { offset: -60, duration: 1.4 }); else t.scrollIntoView({ behavior: 'smooth' }); }
+  }));
+})();
+</script>
 
 <!-- HERO -->
 <header class="hero" id="top">
@@ -628,7 +677,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
 {
   /* ---------- i18n ---------- */
   const T={
-    es:{nav_about:"Sobre",nav_cabina:"En cabina",nav_sets:"Sets",nav_music:"Música",nav_gallery:"Fotos",nav_booking:"Booking",epk_eyebrow:"Para promotores y bookers",epk_text:"Todo lo que necesitas para programar a RAMI en un solo documento: bio, supports, clips en cabina, sellos, fechas, rider técnico y contacto.",epk_open:"Ver EPK (PDF) ↗",epk_dl:"Descargar ↓",epk_photos:"Fotos de prensa HQ ↗",
+    es:{nav_menu:"Menú",nav_about:"Sobre",nav_cabina:"En cabina",nav_sets:"Sets",nav_music:"Música",nav_gallery:"Fotos",nav_booking:"Booking",epk_eyebrow:"Para promotores y bookers",epk_text:"Todo lo que necesitas para programar a RAMI en un solo documento: bio, supports, clips en cabina, sellos, fechas, rider técnico y contacto.",epk_open:"Ver EPK (PDF) ↗",epk_dl:"Descargar ↓",epk_photos:"Fotos de prensa HQ ↗",
       hero_kicker:"Nos vemos en la pista",hero_role:"DJ & Productor · Manizales, Colombia",
       shows_title:"Próximas fechas",tbc:"Por confirmar",past:"✓ Realizado",shows_book:"Booking →",festival:"Festival",supported:"Apoyado por",
       about_lead:'Grooves de los 90 con <em>textura de hoy</em>. House, minimal y deep house hechos en Manizales, Colombia.',
@@ -640,7 +689,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
       nav_news:"Noticias",news_title:"En los medios",news_go:"Ver en Instagram ↗",news_go_web:"Leer en El País ↗",news3_t:"RAMI, entre el talento nacional de Buenavida Beach 2027",news3_p:"El diario El País incluye a RAMI en el talento nacional del cartel del festival.",news1_t:"RAMI, en el line up de Buenavida Beach 2027",news1_p:"Cuarto Plano anuncia a RAMI en el cartel del festival, en Cartagena.",news2_t:"RAMI, en la guía de artistas de Buenavida Beach 2027",news2_p:"Colombia Electrónica incluye a RAMI en su guía de artistas del festival.",
       sets_title:"Sets completos",sets_latest:"Último set",sets_all:"Todos en YouTube ↗",
       music_title:"Escucha",gallery_title:"Retratos",labels_eyebrow:"Sellos discográficos",labels_more:"+ más",booking_eyebrow:"Booking & prensa",mgmt:"Management"},
-    en:{nav_about:"About",nav_cabina:"In the booth",nav_sets:"Sets",nav_music:"Music",nav_gallery:"Photos",nav_booking:"Booking",epk_eyebrow:"For promoters & bookers",epk_text:"Everything you need to book RAMI in one document: bio, supports, booth clips, labels, dates, technical rider and contact.",epk_open:"View EPK (PDF) ↗",epk_dl:"Download ↓",epk_photos:"HQ press photos ↗",
+    en:{nav_menu:"Menu",nav_about:"About",nav_cabina:"In the booth",nav_sets:"Sets",nav_music:"Music",nav_gallery:"Photos",nav_booking:"Booking",epk_eyebrow:"For promoters & bookers",epk_text:"Everything you need to book RAMI in one document: bio, supports, booth clips, labels, dates, technical rider and contact.",epk_open:"View EPK (PDF) ↗",epk_dl:"Download ↓",epk_photos:"HQ press photos ↗",
       hero_kicker:"See you on the dancefloor",hero_role:"DJ & Producer · Manizales, Colombia",
       shows_title:"Upcoming shows",tbc:"To be confirmed",past:"✓ Played",shows_book:"Booking →",festival:"Festival",supported:"Supported by",
       about_lead:'90s grooves with <em>today’s texture</em>. House, minimal and deep house made in Manizales, Colombia.',
