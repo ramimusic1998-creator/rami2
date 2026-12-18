@@ -423,16 +423,23 @@ function televisor() {
         float fy = by - .06, byk = by + .03, eg = .03;        // borde frontal, borde trasero y grosor de la mesa
         float hwF = uS.x * .82, hwB = uS.x * .7;
         vec3 col = vec3(.014, .014, .017);
-        vec2 pw = (wb - vec2(c.x, c.y + .04)) * vec2(.7, 1.);
-        col += vec3(.17, .16, .15) * exp(-dot(pw, pw) / .075);
-        vec2 ap = wb - vec2(c.x, .82);
-        float ang = abs(ap.x) / max(-ap.y, .001);
-        float beam = smoothstep(.55, .18, ang) * step(ap.y, 0.) * smoothstep(1.7, .3, -ap.y);
+        // foco colgante que se balancea como un péndulo; el haz sigue su ángulo
+        float aL = .075 * sin(uTime * 1.15) + .012 * sin(uTime * 2.3 + 1.);
+        vec2 dirL = vec2(sin(aL), -cos(aL));
+        vec2 piv = vec2(c.x, c.y + uS.y * .5 + .62);
+        vec2 L = piv + dirL * .54;                              // boca de la lámpara
+        vec2 nL = vec2(-dirL.y, dirL.x);
+        float xMesa = L.x + dirL.x * ((by - L.y) / dirL.y);     // donde el eje del haz toca la mesa
+        vec2 pw = (wb - vec2(xMesa, c.y)) * vec2(.75, 1.);
+        col += vec3(.15, .14, .13) * exp(-dot(pw, pw) / .06);
+        vec2 dB = wb - L;
+        float aB = dot(dB, dirL), pB = abs(dot(dB, nL)) / max(aB, .001);
+        float beam = smoothstep(.85, .28, pB) * step(0., aB) * smoothstep(1.5, .1, aB);
         float haze = fbm(wb * vec2(2.2, 3.2) + vec2(uTime * .025, -uTime * .04));
-        col += vec3(.95, .92, .86) * beam * (.03 + .07 * haze);
+        col += vec3(1., .9, .74) * beam * (.05 + .12 * haze);
         // la mesa proyecta sombra sobre la pared de atrás
         col *= 1. - .55 * exp(-pow((wb.y - (fy - .07)) / .1, 2.)) * smoothstep(hwF + .18, hwF - .1, abs(wb.x - c.x));
-        float luz = exp(-pow((w.x - c.x) / (uS.x * .95), 2.));
+        float luz = exp(-pow((w.x - xMesa) / (uS.x * .8), 2.));
         // patas: se pierden en la oscuridad
         for (int k = 0; k < 2; k++) {
           float lx = c.x + (k == 0 ? -1. : 1.) * hwF * .86;
@@ -465,7 +472,10 @@ function televisor() {
         col += (h(wb * 900. + fract(uTime * 7.)) - .5) * .01;
         // ----- el televisor -----
         vec4 T = tv(w, c);
-        vec3 tvc = T.rgb * mix(.5, 1.18, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y)) * mix(.7, 1., exp(-pow((w.x - c.x) / (uS.x * .55), 2.)));
+        vec2 dT = w - L; float aT = dot(dT, dirL), pT = abs(dot(dT, nL)) / max(aT, .001);
+        float spotT = smoothstep(.95, .2, pT) * step(0., aT);
+        vec3 tvc = T.rgb * (.32 + 1.05 * spotT * mix(.55, 1.15, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y)));
+        tvc += vec3(1., .88, .7) * .22 * spotT * smoothstep(c.y + uS.y * .36, c.y + uS.y * .5, w.y) * T.a;   // brillo en el lomo
         // pantalla
         vec2 ti = tvuv(w, c);
         vec3 sh = uH * vec3(ti, 1.); vec2 s = sh.xy / sh.z;
@@ -490,6 +500,23 @@ function televisor() {
           tvc = mix(tvc, v + vidrio * (1. - uP * .8), mask);
         }
         col = mix(col, tvc, T.a);
+        col += vec3(1., .9, .74) * beam * .035 * haze;          // bruma delante del televisor
+        // ----- la lámpara: cable, pantalla metálica y bombillo -----
+        vec2 dl = w - L; float la = dot(dl, dirL), ls = dot(dl, nL);
+        vec2 dc = w - piv; float ca = dot(dc, dirL), cs = abs(dot(dc, nL));
+        if (ca > 0. && ca < .54 - .085 && cs < .0016) col = vec3(.02);
+        float sh0 = -.09;
+        if (la > sh0 && la < 0.) {
+          float hwS = mix(.016, .072, pow((la - sh0) / -sh0, 1.4));
+          if (abs(ls) < hwS) {
+            float g = ls / hwS;
+            col = vec3(.05, .05, .055) * (.6 + .5 * (1. - abs(g))) + vec3(.5, .48, .45) * exp(-pow((g + .45) / .12, 2.)) * .35;
+            col += vec3(.9, .7, .45) * .25 * smoothstep(-.012, 0., la);
+          }
+        }
+        if (la > sh0 - .012 && la < sh0 && abs(ls) < .006) col = vec3(.04);
+        float bulb = exp(-(la * la / .00006 + ls * ls / .0005)) * step(-.004, la);
+        col += vec3(1., .93, .78) * (bulb * 2.2 + exp(-dot(dl, dl) / .004) * .35);
         // la pantalla ilumina el bisel y el piso
         vec3 med = texture2D(uScr, vec2(.5), 7.).rgb * uOn;
         vec2 sw = (w - (c + vec2(-.005, .03) * uS)) / (uS * vec2(.46, .4));
@@ -512,7 +539,7 @@ function televisor() {
     let th = A > 1 ? Math.min(0.6, (A * 0.42) / TV_A) : Math.min(0.36, (A * 0.94) / TV_A);
     let tw = th * TV_A;
     u.uS.value.set(tw, th);
-    u.uC.value.set(0, A > 1 ? 0.06 : 0.1);
+    u.uC.value.set(0, A > 1 ? -0.035 : 0.04);
     // centro y tamaño de la pantalla en el mundo
     const cx = TV_Q.reduce((s, q) => s + q[0], 0) / 4, cy = TV_Q.reduce((s, q) => s + q[1], 0) / 4;
     scrC.set(u.uC.value.x - tw / 2 + cx * tw, u.uC.value.y + th / 2 - cy * th);
