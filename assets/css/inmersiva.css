@@ -1,0 +1,56 @@
+/* Capa inmersiva: solo se activa con la clase .fx en <html> (JS cargado y sin "reducir movimiento"). Sin ella el sitio queda igual. */
+
+/* Lenis */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:clip}
+
+/* Loader: líder de película */
+.leader{position:fixed;inset:0;z-index:200;background:#050506;display:grid;place-items:center;color:var(--text)}
+.leader svg{width:min(240px,48vw);height:auto;overflow:visible}
+.leader .ring{fill:none;stroke:rgba(239,235,227,.18);stroke-width:1}
+.leader .sweep{fill:var(--sun-soft)}
+.leader .cross{stroke:rgba(239,235,227,.25);stroke-width:1}
+.leader .num{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:64px;fill:var(--text);text-anchor:middle;dominant-baseline:central}
+.leader .cap{position:absolute;bottom:clamp(24px,6vh,60px);left:0;right:0;text-align:center;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+
+/* Logo de partículas en la portada */
+.fx .hero-particles{position:absolute;inset:0;z-index:2;pointer-events:none;width:100%;height:100%}
+.fx.gl-logo .hero-logo{opacity:0}
+.fx .hero-video{scale:var(--hz,1);filter:brightness(var(--hb,1))}
+
+/* Timecode de película */
+.timecode{position:fixed;left:clamp(14px,2.4vw,28px);bottom:clamp(12px,2vh,22px);z-index:60;display:flex;gap:14px;align-items:center;font:500 10px/1 'Inter',sans-serif;letter-spacing:2px;text-transform:uppercase;color:rgba(239,235,227,.62);pointer-events:none;mix-blend-mode:difference;font-variant-numeric:tabular-nums}
+.timecode i{width:6px;height:6px;border-radius:50%;background:#d8402f;animation:rec 1.6s steps(2) infinite}
+.timecode b{font-weight:500;color:var(--text)}
+@keyframes rec{50%{opacity:.2}}
+@media(max-width:600px){.timecode{display:none}}
+
+/* Cursor acompañante */
+.cursor{position:fixed;top:0;left:0;z-index:150;opacity:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--text);mix-blend-mode:difference;pointer-events:none;transition:width .35s cubic-bezier(.16,.8,.3,1),height .35s cubic-bezier(.16,.8,.3,1),margin .35s cubic-bezier(.16,.8,.3,1)}
+.cursor.on{opacity:1}
+.cursor.big{width:56px;height:56px;margin:-28px 0 0 -28px}
+.cursor span{position:absolute;inset:0;display:grid;place-items:center;font:600 8px 'Inter',sans-serif;letter-spacing:1.5px;color:#000;opacity:0;transition:opacity .2s}
+.cursor.play span{opacity:1}
+@media (hover:none){.cursor{display:none}}
+
+/* Títulos: revelado con máscara en vez del fundido */
+.fx .h-display.reveal{opacity:1;transform:none;transition:none}
+
+/* En cabina: carrusel en 3D */
+.fx .cab-track{perspective:1600px;perspective-origin:50% 50%}
+.fx .chap{will-change:transform,opacity}
+
+/* Fotos: tira de película fija con curva 3D en escritorio */
+.fx .strip.pinned{overflow:hidden;scroll-snap-type:none;perspective:1400px}
+.fx .strip.pinned figure{will-change:transform}
+.fx .strip-ctl.hidden{visibility:hidden}
+
+/* Sellos: se encienden con el scroll */
+.fx .labels span{color:#5f5c56}
+
+/* Marquesina controlada por GSAP */
+.fx .marquee-track{animation:none}
+.fx .labels span.lit{color:var(--text)}
+.fx .labels span:hover{color:var(--sun)}

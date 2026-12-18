@@ -273,6 +273,7 @@
   .reveal.in{opacity:1;transform:none}
   @media(prefers-reduced-motion:reduce){.grain,.marquee-track{animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
+<link rel="stylesheet" href="assets/css/inmersiva.css">
 <script>
 /* YouTube devuelve una imagen gris de 120 px (sin error) cuando no existe la versión maxres: se cambia a hqdefault */
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.includes('maxresdefault')&&i.naturalWidth<=120)i.src=i.src.replace('maxresdefault','hqdefault')},true);
@@ -720,7 +721,7 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
     sImg.onerror=function(){this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')};
     sImg.src=setImg(r);
     sT.textContent=r.dataset.t;sM.textContent=r.dataset.m;sTag.style.visibility=r===rows[0]?'visible':'hidden';
-    loadSet();stage.scrollIntoView({behavior:'smooth',block:'center'});
+    loadSet();window.lenis?window.lenis.scrollTo(stage,{offset:-(innerHeight-stage.offsetHeight)/2}):stage.scrollIntoView({behavior:'smooth',block:'center'});
   }));
   stage.addEventListener('click',()=>{if(!stage.querySelector('iframe'))loadSet()});
   stage.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!stage.querySelector('iframe')){e.preventDefault();loadSet()}});
@@ -736,5 +737,12 @@ document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.sr
   document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open')});
 }
 </script>
+<!-- Capa inmersiva: GSAP + ScrollTrigger + SplitText, Lenis y three.js -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" integrity="sha384-e98MX/fxZrUXA/6T+aCptryLfHgR2FpEmWxDbbPloHT0Qg79dEXKdLJ/iwD2lzxs" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha384-RQrdVij4tV17GVCNldm7ZbzebBRU7iihAQXwoA4F85FcNnzI8ONL7CQz4U/GWj1D" crossorigin="anonymous"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module" src="assets/js/inmersiva.js"></script>
 </body>
 </html>
