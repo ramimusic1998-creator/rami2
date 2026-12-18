@@ -391,7 +391,8 @@ function televisor() {
     for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
     px.putImageData(d, 0, 0); px.drawImage(pc, 0, 0, 256, 192, 0, 0, pc.width, pc.height);
   }
-  function cambiar(t) { canal.n = canal.n === 3 ? 4 : 3; canal.cambio = t; document.documentElement.classList.toggle('canal-fechas', canal.n === 4); }
+  function cambiar(t) { canal.n = canal.n === 3 ? 4 : 3; canal.cambio = t; canal.vueltas = 0; canal.tv = 0;
+    if (canal.n === 3) { try { hv.currentTime = 0; } catch (e) {} } document.documentElement.classList.toggle('canal-fechas', canal.n === 4); }
 
   const u = {
     uTV: { value: tvTex }, uScr: { value: scrTex }, uH: { value: homografia(TV_Q).invert() },
@@ -491,7 +492,7 @@ function televisor() {
         vec4 T = tv(w, c);
         vec2 dT = w - Lb; float aT = dot(dT, dirL), pT = abs(dot(dT, nL)) / max(aT, .001);
         float spotT = smoothstep(.85, .3, pT) * step(.13, aT);
-        vec3 tvc = T.rgb * (.32 + 1.05 * spotT * mix(.55, 1.15, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y)));
+        vec3 tvc = T.rgb * (.13 + 1.3 * spotT * mix(.55, 1.15, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y)));
         tvc += vec3(1., .88, .7) * .22 * spotT * smoothstep(c.y + uS.y * .36, c.y + uS.y * .5, w.y) * T.a;   // brillo en el lomo
         // pantalla
         vec2 ti = tvuv(w, c);
@@ -608,7 +609,16 @@ function televisor() {
     u.uM.value.set(estado.mx + Math.sin(t * 0.21) * 0.1, estado.my + Math.sin(t * 0.17) * 0.06);
     u.uZ.value = Math.exp(Math.log(zFin) * p);
     u.uF.value.set(scrC.x * Math.min(1, p * 1.3), scrC.y * Math.min(1, p * 1.3));
-    if (u.uOn.value > 0.5 && t - canal.cambio > 9) cambiar(t);       // cambia solo cada 9 s
+    // el video pasa dos veces completo y luego salen las fechas unos segundos
+    if (u.uOn.value > 0.5) {
+      if (canal.n === 3) {
+        const ct = hv.currentTime || 0;
+        if (ct + 0.5 < (canal.tv || 0)) canal.vueltas = (canal.vueltas || 0) + 1;
+        canal.tv = ct;
+        const dur = hv.duration || 0;
+        if ((canal.vueltas || 0) >= 2 || (!dur && t - canal.cambio > 30)) cambiar(t);
+      } else if (t - canal.cambio > 10) cambiar(t);
+    }
     const dt = t - canal.cambio;
     u.uStat.value = dt < 0.32 ? 1 - dt / 0.32 * 0.4 : 0;
     if (dt < 0.2) estatica(); else (canal.n === 3 ? dibujarVideo : dibujarFechas)(t);
@@ -618,7 +628,7 @@ function televisor() {
   };
   canal.cambio = -10;
   document.documentElement.classList.add('tv-on', 'tv-estudio');
-  return { u, estado, renderer, render, visible: () => true, encender: t => { canal.cambio = t; } };
+  return { u, estado, renderer, render, visible: () => true, encender: t => { canal.cambio = t; canal.vueltas = 0; canal.tv = 0; try { hv.currentTime = 0; } catch (e) {} } };
 }
 
 function etiquetaTextura(texto, w, h, o) {
