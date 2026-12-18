@@ -517,22 +517,41 @@ function televisor() {
         }
         col = mix(col, tvc, T.a);
         col += vec3(1., .9, .74) * beam * .035 * haze;          // bruma delante del televisor
-        // ----- la lámpara: cable, pantalla metálica y bombillo -----
+        // ----- la lámpara: cable, pantalla metálica y bombillo (bordes suavizados) -----
+        float px = max(fwidth(w.x), 1e-5) * 1.2;
         vec2 dl = w - L; float la = dot(dl, dirL), ls = dot(dl, nL);
-        vec2 dc = w - piv; float ca = dot(dc, dirL), cs = abs(dot(dc, nL));
-        if (ca > 0. && ca < .54 - .085 && cs < .0016) col = vec3(.02);
-        float sh0 = -.09;
-        if (la > sh0 && la < 0.) {
-          float hwS = mix(.016, .072, pow((la - sh0) / -sh0, 1.4));
-          if (abs(ls) < hwS) {
-            float g = ls / hwS;
-            col = vec3(.05, .05, .055) * (.6 + .5 * (1. - abs(g))) + vec3(.5, .48, .45) * exp(-pow((g + .45) / .12, 2.)) * .35;
-            col += vec3(.9, .7, .45) * .25 * smoothstep(-.012, 0., la);
-          }
-        }
-        if (la > sh0 - .012 && la < sh0 && abs(ls) < .006) col = vec3(.04);
-        float bulb = exp(-(la * la / .00006 + ls * ls / .0005)) * step(-.004, la);
-        col += vec3(1., .93, .78) * (bulb * 2.2 + exp(-dot(dl, dl) / .004) * .35);
+        vec2 dc = w - piv; float ca = dot(dc, dirL), cs = dot(dc, nL);
+        float Hs = .095;                                          // alto de la pantalla
+        // cable trenzado con un brillo
+        float cab = (1. - smoothstep(.0011, .0011 + px, abs(cs))) * step(0., ca) * smoothstep(.54 - Hs - .022 + px, .54 - Hs - .022, ca);
+        vec3 cabC = vec3(.012) + vec3(.12, .11, .1) * exp(-pow((cs + .0004) / .0005, 2.)) * (.5 + .5 * sin(ca * 900.));
+        col = mix(col, cabC, cab);
+        // casquillo
+        float cq = (1. - smoothstep(.0055, .0055 + px, abs(ls))) * smoothstep(-Hs - .024, -Hs - .024 + px, la) * (1. - smoothstep(-Hs + .004 - px, -Hs + .004, la));
+        col = mix(col, vec3(.06, .055, .05) + vec3(.35, .3, .25) * exp(-pow((ls + .002) / .0015, 2.)), cq);
+        // pantalla en forma de campana
+        float tS = clamp((la + Hs) / Hs, 0., 1.);
+        float hwS = mix(.016, .078, pow(tS, 1.15));
+        float dentro = (1. - smoothstep(hwS - px, hwS, abs(ls))) * smoothstep(-Hs, -Hs + px, la) * (1. - smoothstep(-px, 0., la));
+        float g = ls / hwS;
+        vec3 metal = vec3(.045, .046, .05) * (.55 + .6 * (1. - g * g));
+        metal += vec3(.75, .72, .68) * exp(-pow((g + .5) / .1, 2.)) * .45 * (.6 + .4 * tS);   // reflejo vertical
+        metal += vec3(.25, .24, .23) * exp(-pow((g - .62) / .06, 2.)) * .15;
+        metal += vec3(1., .78, .5) * .3 * pow(tS, 6.);                                          // la luz rebota en el borde
+        col = mix(col, metal, dentro);
+        // labio inferior brillante
+        float lab = (1. - smoothstep(.0028, .0028 + px, abs(la + .0014))) * (1. - smoothstep(.079 - px, .079, abs(ls)));
+        col = mix(col, vec3(.85, .75, .6), lab * .8);
+        // interior iluminado y bombillo esmerilado
+        float inte = (1. - smoothstep(.074 - px, .074, abs(ls))) * smoothstep(-px, 0., la) * (1. - smoothstep(.009 - px, .009, la));
+        col = mix(col, vec3(1., .86, .62) * (.7 + .3 * (1. - pow(ls / .074, 2.))), inte * (1. - smoothstep(.0, .009, la)) * .9);
+        vec2 bq = vec2(ls / .022, (la - .002) / .011);
+        float bul = 1. - smoothstep(.85, 1., length(bq));
+        col = mix(col, vec3(1., .98, .92), bul);
+        // halo y destello
+        float dd2 = dot(dl - dirL * .006, dl - dirL * .006);
+        col += vec3(1., .88, .66) * (exp(-dd2 / .0012) * .55 + exp(-dd2 / .012) * .18);
+        col += vec3(1., .9, .75) * exp(-pow((la - .004) / .0025, 2.)) * exp(-abs(ls) / .05) * .07;
         // la pantalla ilumina el bisel y el piso
         vec3 med = texture2D(uScr, vec2(.5), 7.).rgb * uOn;
         vec2 sw = (w - (c + vec2(-.005, .03) * uS)) / (uS * vec2(.46, .4));
