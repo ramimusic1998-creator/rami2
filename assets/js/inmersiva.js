@@ -38,7 +38,12 @@ function init() {
 
   /* ---------- Portada ---------- */
   const tv = televisor();
-  const particulas = logoDeLuz(tv);
+  const particulas = null;                    // el logo de la portada queda como el original (sin partículas)
+  if (tv) {
+    const hero = document.querySelector('.hero'); let vis = true;
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(hero);
+    gsap.ticker.add(t => { if (vis && !document.hidden) tv.render(t); });
+  }
   portadaScroll(tv, particulas);
 
   /* ---------- Entrada: ▶ PLAY ---------- */
