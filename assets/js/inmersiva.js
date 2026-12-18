@@ -391,7 +391,7 @@ function televisor() {
     for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
     px.putImageData(d, 0, 0); px.drawImage(pc, 0, 0, 256, 192, 0, 0, pc.width, pc.height);
   }
-  function cambiar(t) { canal.n = canal.n === 3 ? 4 : 3; canal.cambio = t; }
+  function cambiar(t) { canal.n = canal.n === 3 ? 4 : 3; canal.cambio = t; document.documentElement.classList.toggle('canal-fechas', canal.n === 4); }
 
   const u = {
     uTV: { value: tvTex }, uScr: { value: scrTex }, uH: { value: homografia(TV_Q).invert() },
@@ -406,6 +406,9 @@ function televisor() {
       uniform sampler2D uTV, uScr; uniform mat3 uH; uniform float uTime, uOn, uAbrir, uP, uA, uZ, uStat;
       uniform vec2 uM, uF, uC, uS;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+      float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * vn(p); p *= 2.03; a *= .5; } return v; }
       vec4 tv(vec2 w, vec2 c){ vec2 t = (w - (c - uS * .5)) / uS; t.y = 1. - t.y;
         if (t.x < 0. || t.x > 1. || t.y < 0. || t.y > 1.) return vec4(0.); return texture2D(uTV, vec2(t.x, 1. - t.y)); }
       vec2 tvuv(vec2 w, vec2 c){ vec2 t = (w - (c - uS * .5)) / uS; return vec2(t.x, 1. - t.y); }
@@ -415,26 +418,54 @@ function televisor() {
         vec2 w = uF + p / z;
         vec2 c = uC + uM * vec2(.010, .006) * (1. - uP);
         vec2 wb = w - uM * vec2(.004, .002) * (1. - uP);
-        // ----- estudio: pared y piso en curva, gris carbón -----
-        float piso = c.y - uS.y * .5 + .012;
-        float k = smoothstep(piso + .06, piso - .1, wb.y);
-        vec3 pared = mix(vec3(.105, .105, .112), vec3(.06, .06, .066), smoothstep(piso, piso + .7, wb.y));
-        vec3 suelo = mix(vec3(.13, .128, .132), vec3(.045, .045, .05), smoothstep(.0, .55, length((wb - vec2(c.x, piso)) * vec2(.55, 1.5))));
-        vec3 col = mix(pared, suelo, k);
-        col += vec3(1., .95, .88) * .06 * exp(-dot((wb - vec2(c.x, c.y + uS.y * .35)) * vec2(.8, 1.), (wb - vec2(c.x, c.y + uS.y * .35)) * vec2(.8, 1.)) / .08);
-        col += (h(wb * 900. + fract(uTime * 7.)) - .5) * .012;
-        // reflejo muy tenue del televisor en el piso brillante
-        vec2 wr = vec2(w.x, 2. * piso - w.y);
-        vec4 rf = tv(wr, c);
-        col = mix(col, rf.rgb * .5, rf.a * .07 * smoothstep(piso, piso - .03, w.y) * smoothstep(piso - .2, piso - .02, w.y));
-        // sombra de contacto
-        vec2 sd = (w - vec2(c.x, piso + .004)) / vec2(uS.x * .5, .03);
-        col *= 1. - .75 * exp(-dot(sd, sd) * 1.6) * step(w.y, piso + .02);
-        vec2 sd2 = (w - vec2(c.x, piso)) / vec2(uS.x * .7, .12);
-        col *= 1. - .35 * exp(-dot(sd2, sd2) * 1.2);
+        // ----- estudio oscuro: haz de luz cenital con bruma -----
+        float by = c.y - uS.y * .5 + uS.y * .018;             // línea donde apoyan las patas del televisor
+        float fy = by - .06, byk = by + .03, eg = .03;        // borde frontal, borde trasero y grosor de la mesa
+        float hwF = uS.x * .82, hwB = uS.x * .7;
+        vec3 col = vec3(.014, .014, .017);
+        vec2 pw = (wb - vec2(c.x, c.y + .04)) * vec2(.7, 1.);
+        col += vec3(.17, .16, .15) * exp(-dot(pw, pw) / .075);
+        vec2 ap = wb - vec2(c.x, .82);
+        float ang = abs(ap.x) / max(-ap.y, .001);
+        float beam = smoothstep(.55, .18, ang) * step(ap.y, 0.) * smoothstep(1.7, .3, -ap.y);
+        float haze = fbm(wb * vec2(2.2, 3.2) + vec2(uTime * .025, -uTime * .04));
+        col += vec3(.95, .92, .86) * beam * (.03 + .07 * haze);
+        // la mesa proyecta sombra sobre la pared de atrás
+        col *= 1. - .55 * exp(-pow((wb.y - (fy - .07)) / .1, 2.)) * smoothstep(hwF + .18, hwF - .1, abs(wb.x - c.x));
+        float luz = exp(-pow((w.x - c.x) / (uS.x * .95), 2.));
+        // patas: se pierden en la oscuridad
+        for (int k = 0; k < 2; k++) {
+          float lx = c.x + (k == 0 ? -1. : 1.) * hwF * .86;
+          float yy = (fy - eg - w.y);
+          float lw = mix(.016, .009, clamp(yy / .6, 0., 1.));
+          if (yy > 0. && abs(w.x - lx) < lw) col = vec3(.03, .021, .015) * (1. + .6 * smoothstep(lw, 0., abs(w.x - lx + lw * .4))) * smoothstep(.7, 0., yy);
+        }
+        // canto frontal de la mesa
+        if (w.y <= fy && w.y > fy - eg && abs(w.x - c.x) < hwF) {
+          col = vec3(.034, .024, .017) * (.6 + .8 * luz) + vec3(.2, .17, .13) * smoothstep(fy - .004, fy, w.y) * luz;
+        }
+        // superficie de madera oscura
+        if (w.y < byk && w.y >= fy) {
+          float t = (byk - w.y) / (byk - fy);
+          float hw = mix(hwB, hwF, t);
+          if (abs(w.x - c.x) < hw) {
+            float veta = fbm(vec2((w.x - c.x) * 2.2, t * 22.)) * .6 + fbm(vec2((w.x - c.x) * 9., t * 70.)) * .4;
+            vec3 m = vec3(.085, .056, .036) * (.75 + .5 * veta);
+            m *= .35 + 1.25 * luz * mix(.7, 1., t);
+            m += vec3(.16, .14, .11) * pow(luz, 3.) * smoothstep(.55, 1., t) * .35;
+            // sombra del televisor sobre la mesa (más oscura junto a las patas)
+            float dx = abs(w.x - c.x) - uS.x * .45;
+            float som = smoothstep(.05, -.02, dx) * exp(-max(t - .45, 0.) * 5.);
+            float ao = smoothstep(.05, -.01, dx) * exp(-abs(w.y - by) / .006);
+            m *= 1. - .82 * som - .5 * ao;
+            m += texture2D(uScr, vec2(.5), 7.).rgb * uOn * .16 * smoothstep(.3, 1., t) * exp(-pow((w.x - c.x) / (uS.x * .45), 2.));
+            col = m;
+          }
+        }
+        col += (h(wb * 900. + fract(uTime * 7.)) - .5) * .01;
         // ----- el televisor -----
         vec4 T = tv(w, c);
-        vec3 tvc = T.rgb * mix(.82, 1.12, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y));
+        vec3 tvc = T.rgb * mix(.5, 1.18, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y)) * mix(.7, 1., exp(-pow((w.x - c.x) / (uS.x * .55), 2.)));
         // pantalla
         vec2 ti = tvuv(w, c);
         vec3 sh = uH * vec3(ti, 1.); vec2 s = sh.xy / sh.z;
@@ -463,7 +494,7 @@ function televisor() {
         vec3 med = texture2D(uScr, vec2(.5), 7.).rgb * uOn;
         vec2 sw = (w - (c + vec2(-.005, .03) * uS)) / (uS * vec2(.46, .4));
         col += med * .22 * exp(-max(dot(sw, sw) - 1., 0.) * 2.5) * (1. - pres) * (1. - uP);
-        col *= mix(1., smoothstep(1.3, .3, length(p * vec2(.9, 1.15))), .6 * (1. - uP));
+        col *= mix(1., smoothstep(1.2, .2, length(p * vec2(.85, 1.1))), .75 * (1. - uP));
         col *= smoothstep(0., 1., uAbrir);
         gl_FragColor = vec4(col, 1.);
       }`
@@ -478,10 +509,10 @@ function televisor() {
     const w = hero.clientWidth, hh = hero.clientHeight;
     renderer.setSize(w, hh, false);
     const A = w / hh; u.uA.value = A;
-    let th = A > 1 ? 0.5 : Math.min(0.32, (A * 0.88) / TV_A);
+    let th = A > 1 ? Math.min(0.6, (A * 0.42) / TV_A) : Math.min(0.36, (A * 0.94) / TV_A);
     let tw = th * TV_A;
     u.uS.value.set(tw, th);
-    u.uC.value.set(0, A > 1 ? 0.03 : 0.1);
+    u.uC.value.set(0, A > 1 ? 0.06 : 0.1);
     // centro y tamaño de la pantalla en el mundo
     const cx = TV_Q.reduce((s, q) => s + q[0], 0) / 4, cy = TV_Q.reduce((s, q) => s + q[1], 0) / 4;
     scrC.set(u.uC.value.x - tw / 2 + cx * tw, u.uC.value.y + th / 2 - cy * th);
