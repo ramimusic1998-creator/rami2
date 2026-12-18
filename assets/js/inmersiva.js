@@ -504,9 +504,17 @@ function televisor() {
             float spec = pow(max(dot(normalize(lw + vw), vec3(0., 1., 0.)), 0.), 60.) * (1. - LM.y);
             m += vec3(1., .88, .7) * spec * .5 * (.5 + .7 * veta) * (.7 + .3 * poro);
             // oclusión de contacto junto a la base del televisor
-            float dx = abs(w.x - c.x) - hwTv;
-            float ao = smoothstep(.03, -.005, dx) * exp(-max(P2.y - zT0, 0.) * -0. ) * exp(-abs(w.y - by) / .008);
-            m *= 1. - .6 * ao;
+            // el televisor apoyado: sombra de contacto y oclusión justo delante de su base
+            float dx = abs(w.x - c.x) - hwTv * .97;
+            float fuera = max(zT0 - P2.y, 0.);                      // distancia hacia el frente desde la base
+            float dentro = smoothstep(.02, -.02, dx);
+            // la sombra de contacto sigue la silueta real de la base del televisor
+            float sil = 0.;
+            for (int k = 1; k <= 6; k++) { float o = float(k) * .006; sil += tv(w + vec2(0., o), c).a * (1.15 - float(k) * .15); }
+            float contacto = max(clamp(sil / 3., 0., 1.), dentro * exp(-fuera / .018) * .6);
+            float suave = smoothstep(.09, -.03, dx) * exp(-fuera / .085);
+            float lados = smoothstep(.04, 0., abs(dx)) * exp(-fuera / .05) * .5;
+            m *= (1. - .92 * contacto) * (1. - .55 * suave) * (1. - lados);
             m += texture2D(uScr, vec2(.5), 7.).rgb * uOn * .16 * smoothstep(.3, 1., t) * exp(-pow((w.x - c.x) / (uS.x * .45), 2.));
             col = m;
           }
