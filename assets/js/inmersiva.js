@@ -169,7 +169,7 @@ function init() {
 function intro(p, tv) {
   const hv = document.getElementById('heroVideo');
   const tl = gsap.timeline({ onComplete: () => { introLista = true; } });
-  if (tv) tl.to(tv.estado, { abrir: 1, duration: 2.6, ease: 'expo.out' }, 0).to(tv.u.uOn, { value: 1, duration: 0.25, ease: 'steps(3)' }, 1.1);
+  if (tv) tl.to(tv.estado, { abrir: 1, duration: 2.2, ease: 'expo.out' }, 0).to(tv.u.uOn, { value: 1, duration: 0.7, ease: 'power3.out', onStart: () => tv.encender(tv.u.uTime.value) }, 1.0);
   else tl.fromTo(hv, { '--hb': 0 }, { '--hb': 1, duration: 2.2, ease: 'power2.inOut' }, 0);
   if (p) tl.to(p.u.uIntro, { value: 1, duration: 3.2, ease: 'power2.out' }, 0.3);
   else tl.from('.hero-logo', { autoAlpha: 0, y: 30, duration: 1.2, ease: 'expo.out' }, 0.3);
@@ -268,12 +268,21 @@ function tracking() {
 
 /* ================= Portada: televisor de tubo en 3D ================= */
 
-// Portada: fotografía real del cuarto con el televisor, en 2.5D.
-// Un mapa de profundidad pintado a mano separa el cuarto, la lámpara, la mesa y el televisor;
-// el mouse mueve la cámara (paralaje), el video vertical se incrusta en la pantalla del tubo
-// y el scroll hace un zoom de cámara hasta meterse en la pantalla.
+// Portada: un televisor de tubo real (foto recortada, gris carbón, con el logo de RAMI) en un estudio
+// minimalista oscuro. La pantalla tiene dos canales: CH 03 (el video) y CH 04 (las próximas fechas, como
+// un menú de televisión de los 90). Cambian solos o con un clic. El scroll lleva la cámara hasta la pantalla.
+const TV_A = 1477 / 1146;
+const TV_Q = [[0.1659, 0.1309], [0.8429, 0.1309], [0.8429, 0.7855], [0.1659, 0.7855]]; // TL, TR, BR, BL de la pantalla
+
+function homografia(q) {               // cuadrado unidad -> cuadrilátero (Heckbert)
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den;
+  return new THREE.Matrix3().set(x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1);
+}
+
 function televisor() {
-  if (innerWidth / innerHeight < 1.05) return null;              // en vertical, la portada liviana de siempre
   const hero = document.querySelector('.hero');
   const hv = document.getElementById('heroVideo');
   const canvas = document.createElement('canvas');
@@ -284,145 +293,234 @@ function televisor() {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
   catch (e) { canvas.remove(); return null; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;     // los shaders ya trabajan en el espacio de la foto
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
 
-  const IMG_A = 1929 / 1080;
-  const S0 = new THREE.Vector2(230 / 643, 116 / 360), S1 = new THREE.Vector2(386.5 / 643, 240.5 / 360);
-  const SC = S0.clone().add(S1).multiplyScalar(0.5);
-  const carga = new THREE.TextureLoader();
-  const foto = carga.load('assets/hero-tv.jpg'); foto.colorSpace = THREE.NoColorSpace; foto.anisotropy = 8;
-  const prof = carga.load('assets/hero-tv-depth.png'); prof.colorSpace = THREE.NoColorSpace;
-  const vtex = new THREE.VideoTexture(hv); vtex.colorSpace = THREE.NoColorSpace;
+  const tvTex = new THREE.TextureLoader().load('assets/tv-rami.png');
+  tvTex.colorSpace = THREE.NoColorSpace; tvTex.anisotropy = 8;
+
+  /* ---- lo que muestra la pantalla: un canvas 2D que se dibuja cada cuadro ---- */
+  const pc = document.createElement('canvas'); pc.width = 1024; pc.height = 768;
+  const px = pc.getContext('2d');
+  const mini = document.createElement('canvas'); mini.width = 18; mini.height = 24;
+  const mx = mini.getContext('2d');
+  const scrTex = new THREE.CanvasTexture(pc);
+  scrTex.colorSpace = THREE.NoColorSpace; scrTex.minFilter = THREE.LinearMipmapLinearFilter; scrTex.generateMipmaps = true;
+
+  const canal = { n: 3, cambio: -10, ultimo: 0, osd: 0 };
+  const datos = { titulo: '', filas: [], tours: [], mail: '' };
+  const leer = () => {
+    const a = document.querySelector('.hero-dates');
+    if (!a) return;
+    datos.titulo = (a.querySelector('h2 span')?.textContent || 'Próximas fechas').trim();
+    datos.filas = [...a.querySelectorAll('.hd-row')].map(r => ({
+      fecha: r.querySelector('.hd-d')?.childNodes[0]?.textContent.trim() || '',
+      anio: r.querySelector('.hd-d small')?.textContent.trim() || '',
+      lugar: r.querySelector('.hd-i b')?.childNodes[0]?.textContent.trim() || '',
+      nota: r.querySelector('.hd-i b em')?.textContent.trim() || '',
+      ciudad: r.querySelector('.hd-i > span')?.textContent.trim() || '',
+      pasada: r.classList.contains('hd-past')
+    }));
+    datos.tours = [...a.querySelectorAll('.hd-tour')].map(t => [...t.children].map(c => c.textContent.trim()));
+    datos.mail = a.querySelector('.hd-mail')?.textContent.trim() || '';
+  };
+  leer();
+  const ah = document.querySelector('.hero-dates');
+  if (ah) new MutationObserver(leer).observe(ah, { subtree: true, characterData: true, childList: true });
+
+  const VT = '"VT323", monospace';
+  function dibujarVideo(t) {
+    const W = pc.width, H = pc.height;
+    px.fillStyle = '#000'; px.fillRect(0, 0, W, H);
+    if (hv.readyState >= 2 && hv.videoWidth) {
+      mx.drawImage(hv, 0, 0, mini.width, mini.height);
+      px.imageSmoothingEnabled = true; px.globalAlpha = 0.5; px.drawImage(mini, -40, -40, W + 80, H + 80); px.globalAlpha = 1;
+      const va = hv.videoWidth / hv.videoHeight, h = H, w = h * va;
+      px.drawImage(hv, (W - w) / 2, 0, w, h);
+    }
+    osd(t, 'CH 03', '▶ PLAY');
+  }
+  function dibujarFechas(t) {
+    const W = pc.width, H = pc.height, M = 74;
+    const g = px.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a1030'); g.addColorStop(1, '#03051a');
+    px.fillStyle = g; px.fillRect(0, 0, W, H);
+    const dt = t - canal.cambio;                         // los renglones aparecen uno por uno
+    const ver = k => dt > 0.25 + k * 0.18;
+    px.textBaseline = 'alphabetic';
+    px.fillStyle = '#c9a13b'; px.font = `44px ${VT}`;
+    px.fillText('▶ ' + datos.titulo.toUpperCase(), M, M + 30);
+    px.textAlign = 'right'; px.fillStyle = 'rgba(239,235,227,.6)'; px.fillText('2026 — 27', W - M, M + 30); px.textAlign = 'left';
+    px.fillStyle = 'rgba(239,235,227,.35)'; px.fillRect(M, M + 50, W - 2 * M, 3);
+    let y = M + 130;
+    datos.filas.forEach((f, k) => {
+      if (!ver(k)) return;
+      const a = f.pasada ? 0.42 : 1;
+      px.globalAlpha = a;
+      px.fillStyle = '#c9a13b'; px.font = `64px ${VT}`; px.fillText(f.fecha.toUpperCase(), M, y);
+      px.fillStyle = 'rgba(239,235,227,.55)'; px.font = `34px ${VT}`; px.fillText(f.anio, M, y + 34);
+      px.fillStyle = '#efebe3'; px.font = `58px ${VT}`; px.fillText(f.lugar.toUpperCase(), M + 250, y);
+      px.fillStyle = 'rgba(239,235,227,.6)'; px.font = `34px ${VT}`;
+      px.fillText((f.ciudad + (f.nota ? '  ·  ' + f.nota : '')).toUpperCase(), M + 250, y + 34);
+      px.globalAlpha = 1;
+      y += 112;
+    });
+    if (ver(3)) {
+      px.fillStyle = 'rgba(239,235,227,.35)'; px.fillRect(M, y - 50, W - 2 * M, 2);
+      px.font = `40px ${VT}`;
+      datos.tours.forEach((tt, k) => {
+        px.fillStyle = '#efebe3'; px.fillText((tt[0] || '').toUpperCase(), M, y + k * 48);
+        px.fillStyle = 'rgba(239,235,227,.6)'; px.fillText((tt[1] || '').toUpperCase(), M + 300, y + k * 48);
+        px.textAlign = 'right'; px.fillStyle = '#c9a13b'; px.fillText((tt[2] || '').toUpperCase(), W - M, y + k * 48); px.textAlign = 'left';
+      });
+    }
+    if (ver(4)) {
+      px.fillStyle = '#efebe3'; px.font = `38px ${VT}`;
+      const m = datos.mail.toUpperCase() + (Math.floor(t * 2) % 2 ? ' █' : '');
+      px.fillText(m, M, H - M + 6);
+    }
+    osd(t, 'CH 04', '');
+  }
+  function osd(t, ch, extra) {
+    if (t - canal.cambio > 2.6) return;
+    px.font = `56px ${VT}`; px.fillStyle = '#5dff7a'; px.textAlign = 'right';
+    px.fillText(ch, pc.width - 60, 92); px.textAlign = 'left';
+    if (extra) { px.font = `44px ${VT}`; px.fillText(extra, 60, 88); }
+  }
+  function estatica() {
+    const d = px.createImageData(256, 192);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    px.putImageData(d, 0, 0); px.drawImage(pc, 0, 0, 256, 192, 0, 0, pc.width, pc.height);
+  }
+  function cambiar(t) { canal.n = canal.n === 3 ? 4 : 3; canal.cambio = t; }
 
   const u = {
-    uImg: { value: foto }, uDepth: { value: prof }, uVid: { value: vtex },
-    uTime: { value: 0 }, uOn: { value: 0 }, uP: { value: 0 }, uAbrir: { value: 0 },
-    uM: { value: new THREE.Vector2() }, uRes: { value: new THREE.Vector2(1, 1) },
-    uC: { value: new THREE.Vector2(0.5, 0.5) }, uZ: { value: 1 },
-    uS0: { value: S0 }, uS1: { value: S1 }, uVidA: { value: 9 / 16 }, uImgA: { value: IMG_A }
+    uTV: { value: tvTex }, uScr: { value: scrTex }, uH: { value: homografia(TV_Q).invert() },
+    uTime: { value: 0 }, uOn: { value: 0 }, uAbrir: { value: 0 }, uP: { value: 0 },
+    uM: { value: new THREE.Vector2() }, uA: { value: 1 }, uZ: { value: 1 }, uF: { value: new THREE.Vector2() },
+    uC: { value: new THREE.Vector2() }, uS: { value: new THREE.Vector2(1, 1) }, uStat: { value: 0 }
   };
-  const fijarVid = () => { if (hv.videoWidth) u.uVidA.value = hv.videoWidth / hv.videoHeight; };
-  hv.addEventListener('loadedmetadata', fijarVid); fijarVid();
-
   const mat = new THREE.ShaderMaterial({
     uniforms: u, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
     fragmentShader: `precision highp float; varying vec2 vUv;
-      uniform sampler2D uImg, uDepth, uVid; uniform float uTime, uOn, uP, uAbrir, uZ, uVidA, uImgA;
-      uniform vec2 uM, uRes, uC, uS0, uS1;
+      uniform sampler2D uTV, uScr; uniform mat3 uH; uniform float uTime, uOn, uAbrir, uP, uA, uZ, uStat;
+      uniform vec2 uM, uF, uC, uS;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      vec3 foto(vec2 i, float b){ return texture2D(uImg, vec2(i.x, 1. - i.y), b).rgb; }
-      float prof(vec2 i){ return texture2D(uDepth, vec2(i.x, 1. - i.y)).r; }
+      vec4 tv(vec2 w, vec2 c){ vec2 t = (w - (c - uS * .5)) / uS; t.y = 1. - t.y;
+        if (t.x < 0. || t.x > 1. || t.y < 0. || t.y > 1.) return vec4(0.); return texture2D(uTV, vec2(t.x, 1. - t.y)); }
+      vec2 tvuv(vec2 w, vec2 c){ vec2 t = (w - (c - uS * .5)) / uS; return vec2(t.x, 1. - t.y); }
       void main(){
-        vec2 q = vec2(vUv.x, 1. - vUv.y);
-        float A = uRes.x / uRes.y;
-        vec2 span = A > uImgA ? vec2(1., uImgA / A) : vec2(A / uImgA, 1.);
-        float z = uZ * (1. + (1. - uAbrir) * .14);
-        span /= z;
-        vec2 i = uC + (q - .5) * span;
-        // paralaje por profundidad (dos pasos para que los bordes no se rompan)
-        vec2 par = uM * vec2(.022, .014) * (1. - uP * .8);
-        float d = prof(i - par * .5);
-        i += par * (d - .45);
-        d = prof(i);
-        i += (i - uC) * uP * .05 * (d - .5);
-        // desenfoque del fondo al acercarse (profundidad de campo)
-        float dof = (1. - d) * uP * 3.5;
-        vec3 col = foto(i, dof);
-        float lum = dot(col, vec3(.299, .587, .114));
-
-        // ----- la pantalla del tubo -----
-        vec2 s = (i - uS0) / (uS1 - uS0);
-        vec2 sb = s - .5; sb *= 1. + dot(sb, sb) * .16; vec2 sc = sb + .5;
+        vec2 p = (vUv - .5) * vec2(uA, 1.);
+        float z = uZ * (1. + (1. - uAbrir) * .1);
+        vec2 w = uF + p / z;
+        vec2 c = uC + uM * vec2(.010, .006) * (1. - uP);
+        vec2 wb = w - uM * vec2(.004, .002) * (1. - uP);
+        // ----- estudio: pared y piso en curva, gris carbón -----
+        float piso = c.y - uS.y * .5 + .012;
+        float k = smoothstep(piso + .06, piso - .1, wb.y);
+        vec3 pared = mix(vec3(.105, .105, .112), vec3(.06, .06, .066), smoothstep(piso, piso + .7, wb.y));
+        vec3 suelo = mix(vec3(.13, .128, .132), vec3(.045, .045, .05), smoothstep(.0, .55, length((wb - vec2(c.x, piso)) * vec2(.55, 1.5))));
+        vec3 col = mix(pared, suelo, k);
+        col += vec3(1., .95, .88) * .06 * exp(-dot((wb - vec2(c.x, c.y + uS.y * .35)) * vec2(.8, 1.), (wb - vec2(c.x, c.y + uS.y * .35)) * vec2(.8, 1.)) / .08);
+        col += (h(wb * 900. + fract(uTime * 7.)) - .5) * .012;
+        // reflejo muy tenue del televisor en el piso brillante
+        vec2 wr = vec2(w.x, 2. * piso - w.y);
+        vec4 rf = tv(wr, c);
+        col = mix(col, rf.rgb * .5, rf.a * .07 * smoothstep(piso, piso - .03, w.y) * smoothstep(piso - .2, piso - .02, w.y));
+        // sombra de contacto
+        vec2 sd = (w - vec2(c.x, piso + .004)) / vec2(uS.x * .5, .03);
+        col *= 1. - .75 * exp(-dot(sd, sd) * 1.6) * step(w.y, piso + .02);
+        vec2 sd2 = (w - vec2(c.x, piso)) / vec2(uS.x * .7, .12);
+        col *= 1. - .35 * exp(-dot(sd2, sd2) * 1.2);
+        // ----- el televisor -----
+        vec4 T = tv(w, c);
+        vec3 tvc = T.rgb * mix(.82, 1.12, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y));
+        // pantalla
+        vec2 ti = tvuv(w, c);
+        vec3 sh = uH * vec3(ti, 1.); vec2 s = sh.xy / sh.z;
+        vec2 sb = s - .5; sb *= 1. + dot(sb, sb) * .1; vec2 sc = sb + .5;
         vec2 qq = abs(sc - .5) * 2.;
-        float r = .16;
-        float sd = length(max(qq - (1. - r), 0.)) / r;
-        float mask = (1. - smoothstep(.86, 1., sd)) * step(qq.x, 1.02) * step(qq.y, 1.02);
+        float r = .08, dd = length(max(qq - (1. - r), 0.)) / r;
+        float mask = (1. - smoothstep(.8, 1., dd)) * step(qq.x, 1.) * step(qq.y, 1.) * step(.5, T.a);
+        float onLine = smoothstep(.0, .02, uOn * .52 - abs(sc.y - .5)) ;
+        float pres = mask;
         if (mask > 0.) {
-          float sa = (uS1.x - uS0.x) * uImgA / (uS1.y - uS0.y);
-          vec2 c = sc; float dentro = 1.;
-          if (uVidA < sa) { c.x = (sc.x - .5) * sa / uVidA + .5; dentro = step(0., c.x) * step(c.x, 1.); }
-          else { c.y = (sc.y - .5) * uVidA / sa + .5; dentro = step(0., c.y) * step(c.y, 1.); }
-          vec2 b = sc; if (uVidA < sa) b.y = (sc.y - .5) * uVidA / sa + .5; else b.x = (sc.x - .5) * sa / uVidA + .5;
-          vec3 fondo = vec3(0.);
-          for (int k = 0; k < 8; k++) { float a = float(k) * .7854; fondo += texture2D(uVid, vec2(b.x, 1. - b.y) + vec2(cos(a), sin(a)) * .06).rgb; }
-          fondo = fondo / 8. * .5;
-          float wob = sin(c.y * 200. + uTime * 8.) * .0006 + (h(vec2(floor(c.y * 220.), floor(uTime * 24.))) - .5) * .0012;
-          vec2 cv = vec2(clamp(c.x, 0., 1.), 1. - clamp(c.y, 0., 1.));
-          vec3 v = vec3(texture2D(uVid, cv + vec2(wob + .002, 0.)).r, texture2D(uVid, cv + vec2(wob, 0.)).g, texture2D(uVid, cv + vec2(wob - .002, 0.)).b);
-          vec3 pant = mix(fondo, v, dentro);
-          pant *= .86 + .14 * sin(sc.y * 380. * 3.1416 / (1. + uP * 2.));        // líneas del tubo
-          pant *= .93 + .07 * smoothstep(0., .06, abs(fract(sc.y - uTime * .07) - .5) - .44);
-          pant += (h(sc * 700. + uTime) - .5) * .05;
-          pant *= smoothstep(1.35, .45, length(sb * 2.));
-          pant = pant * uOn * 1.05 + vec3(.05, .055, .06) * (1. - uOn) * (.6 + .4 * h(sc * 900. + uTime));
-          // el reflejo de la ventana sobre el vidrio de la foto se conserva
-          vec3 refl = smoothstep(.5, .8, lum) * col * .55 * (1. - uP * .7);
-          col = mix(col, pant + refl, mask);
+          float wob = (h(vec2(floor(sc.y * 240.), floor(uTime * 24.))) - .5) * .0016;
+          vec2 sv = vec2(sc.x + wob, 1. - sc.y);
+          vec3 v = vec3(texture2D(uScr, sv + vec2(.0018, 0.)).r, texture2D(uScr, sv).g, texture2D(uScr, sv - vec2(.0018, 0.)).b);
+          v *= .84 + .16 * sin(sc.y * 768. * 3.1416 / (1. + uP * 3.));
+          v *= .94 + .06 * smoothstep(0., .06, abs(fract(sc.y - uTime * .07) - .5) - .44);
+          v += (h(sc * 800. + uTime) - .5) * .05;
+          v = mix(v, vec3(h(floor(sc * vec2(320., 240.)) + floor(uTime * 30.))), uStat);
+          v *= smoothstep(1.45, .5, length(sb * 2.));
+          float lineGlow = (1. - smoothstep(.0, .5, uOn)) * exp(-abs(sc.y - .5) * 120.) * step(.02, uOn);
+          v = v * onLine * 1.25 + vec3(.9, .95, 1.) * lineGlow;
+          vec3 vidrio = vec3(.02, .021, .024) + smoothstep(.08, .22, dot(T.rgb, vec3(.33))) * .08;
+          tvc = mix(tvc, v + vidrio * (1. - uP * .8), mask);
         }
-        // la luz de la pantalla baña el mueble y la mesa
-        vec2 dd = max(abs(i - (uS0 + uS1) * .5) - (uS1 - uS0) * .5, 0.);
-        float glow = exp(-length(dd * vec2(1., 1.4)) * 22.) * (1. - mask);
-        col += vec3(.55, .62, .75) * glow * .16 * uOn;
-        // lámpara de la izquierda y bombillo colgante: respiran un poco
-        float fl = 1. + .06 * sin(uTime * 13.) * sin(uTime * 7.3);
-        col += vec3(1., .72, .42) * .07 * fl * exp(-dot(i - vec2(.125, .39), i - vec2(.125, .39)) / .003);
-        col += vec3(1., .8, .55) * .05 * fl * exp(-dot(i - vec2(.418, .165), i - vec2(.418, .165)) / .0012);
-        // polvo flotando en la luz de la ventana
-        vec2 g = i * vec2(70., 40.); g.y += uTime * .3; g.x += sin(uTime * .25 + floor(g.y) * 1.7) * .35;
-        vec2 id = floor(g), f = fract(g) - .5;
-        if (h(id) > .94) { vec2 o = vec2(h(id + 3.) - .5, h(id + 7.) - .5) * .6; col += vec3(1., .92, .78) * smoothstep(.09, 0., length(f - o)) * .4 * smoothstep(.35, .75, lum) * (1. - mask); }
-        // sombra suave detrás del menú, las fechas y el logo para que se lean
-        float leg = 1.;
-        leg *= 1. - .6 * smoothstep(.17, .0, q.y);
-        leg *= 1. - .58 * smoothstep(.6, .9, q.x) * smoothstep(.12, .3, q.y) * (1. - smoothstep(.78, .95, q.y));
-        leg *= 1. - .5 * smoothstep(.42, .0, q.x) * smoothstep(.58, .98, q.y);
-        col *= mix(1., leg * .92, 1. - uP);
-        // viñeta y apagado de la intro
-        col *= mix(1., smoothstep(1.25, .35, length((q - .5) * vec2(1.1, 1.))), .55);
-        col *= mix(.0, 1., smoothstep(0., 1., uAbrir));
+        col = mix(col, tvc, T.a);
+        // la pantalla ilumina el bisel y el piso
+        vec3 med = texture2D(uScr, vec2(.5), 7.).rgb * uOn;
+        vec2 sw = (w - (c + vec2(-.005, .03) * uS)) / (uS * vec2(.46, .4));
+        col += med * .22 * exp(-max(dot(sw, sw) - 1., 0.) * 2.5) * (1. - pres) * (1. - uP);
+        col *= mix(1., smoothstep(1.3, .3, length(p * vec2(.9, 1.15))), .6 * (1. - uP));
+        col *= smoothstep(0., 1., uAbrir);
         gl_FragColor = vec4(col, 1.);
       }`
   });
   const scene = new THREE.Scene();
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
-  quad.frustumCulled = false; scene.add(quad);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); quad.frustumCulled = false; scene.add(quad);
 
   const estado = { p: 0, abrir: 0, mx: 0, my: 0 };
-  let zFin = 1, spanX = 1, spanY = 1;
+  let zFin = 1, scrC = new THREE.Vector2();
   function encuadre() {
     const w = hero.clientWidth, hh = hero.clientHeight;
     renderer.setSize(w, hh, false);
-    u.uRes.value.set(w, hh);
-    const A = w / hh;
-    spanX = A > IMG_A ? 1 : A / IMG_A; spanY = A > IMG_A ? IMG_A / A : 1;
-    zFin = Math.max(spanX / (S1.x - S0.x), spanY / (S1.y - S0.y)) * 1.02;
+    const A = w / hh; u.uA.value = A;
+    let th = A > 1 ? 0.5 : Math.min(0.32, (A * 0.88) / TV_A);
+    let tw = th * TV_A;
+    u.uS.value.set(tw, th);
+    u.uC.value.set(0, A > 1 ? 0.03 : 0.1);
+    // centro y tamaño de la pantalla en el mundo
+    const cx = TV_Q.reduce((s, q) => s + q[0], 0) / 4, cy = TV_Q.reduce((s, q) => s + q[1], 0) / 4;
+    scrC.set(u.uC.value.x - tw / 2 + cx * tw, u.uC.value.y + th / 2 - cy * th);
+    const sw = (TV_Q[1][0] - TV_Q[0][0] + TV_Q[2][0] - TV_Q[3][0]) / 2 * tw, sh = (TV_Q[3][1] - TV_Q[0][1] + TV_Q[2][1] - TV_Q[1][1]) / 2 * th;
+    zFin = Math.min(A / sw, 1 / sh) * 0.98;          // la pantalla llena el alto (o el ancho) y se ve el borde del televisor
   }
-  encuadre(); addEventListener('resize', encuadre);
+  encuadre(); new ResizeObserver(encuadre).observe(hero);
   hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect();
-    gsap.to(estado, { mx: ((e.clientX - r.left) / r.width - 0.5) * 2, my: ((e.clientY - r.top) / r.height - 0.5) * 2, duration: 1.6, ease: 'power2.out' }); });
-  hero.addEventListener('pointerleave', () => gsap.to(estado, { mx: 0, my: 0, duration: 2, ease: 'power2.out' }));
+    gsap.to(estado, { mx: ((e.clientX - r.left) / r.width - 0.5) * 2, my: -((e.clientY - r.top) / r.height - 0.5) * 2, duration: 1.6, ease: 'power2.out' }); });
+  hero.addEventListener('pointerleave', () => gsap.to(estado, { mx: 0, my: 0, duration: 2 }));
+  // clic sobre el televisor: cambia de canal
+  hero.addEventListener('click', e => {
+    if (e.target.closest('a, button')) return;
+    const r = hero.getBoundingClientRect(), A = u.uA.value;
+    const wx = u.uF.value.x + ((e.clientX - r.left) / r.width - 0.5) * A / u.uZ.value;
+    const wy = u.uF.value.y + (0.5 - (e.clientY - r.top) / r.height) / u.uZ.value;
+    const c = u.uC.value, S = u.uS.value;
+    if (Math.abs(wx - c.x) < S.x / 2 && Math.abs(wy - c.y) < S.y / 2) cambiar(u.uTime.value);
+  });
+  hero.style.cursor = 'default';
 
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const render = (t) => {
     const p = ease(Math.min(1, estado.p * 1.05));
-    u.uTime.value = t;
-    u.uP.value = p;
-    u.uAbrir.value = estado.abrir;
-    u.uM.value.set(estado.mx + Math.sin(t * 0.21) * 0.08, estado.my + Math.sin(t * 0.17) * 0.05);
-    u.uZ.value = Math.exp(Math.log(zFin) * p);                  // zoom exponencial: velocidad de cámara constante
-    // el centro se desplaza a la pantalla y nunca deja ver los bordes de la foto
-    const cx = 0.5 + (SC.x - 0.5) * Math.min(1, p * 1.6 + 0.0);
-    const cy = 0.5 + (SC.y - 0.5) * Math.min(1, p * 1.6 + 0.0);
-    const hx = spanX / u.uZ.value / 2, hy = spanY / u.uZ.value / 2;
-    u.uC.value.set(Math.min(1 - hx - 0.012, Math.max(hx + 0.012, cx)), Math.min(1 - hy - 0.012, Math.max(hy + 0.012, cy)));
+    u.uTime.value = t; u.uP.value = p; u.uAbrir.value = estado.abrir;
+    u.uM.value.set(estado.mx + Math.sin(t * 0.21) * 0.1, estado.my + Math.sin(t * 0.17) * 0.06);
+    u.uZ.value = Math.exp(Math.log(zFin) * p);
+    u.uF.value.set(scrC.x * Math.min(1, p * 1.3), scrC.y * Math.min(1, p * 1.3));
+    if (u.uOn.value > 0.5 && t - canal.cambio > 9) cambiar(t);       // cambia solo cada 9 s
+    const dt = t - canal.cambio;
+    u.uStat.value = dt < 0.32 ? 1 - dt / 0.32 * 0.4 : 0;
+    if (dt < 0.2) estatica(); else (canal.n === 3 ? dibujarVideo : dibujarFechas)(t);
+    scrTex.needsUpdate = true;
     renderer.clear();
     renderer.render(scene, cam);
   };
-  document.documentElement.classList.add('tv-on');
-  return { u, estado, renderer, render, visible: () => true };
+  canal.cambio = -10;
+  document.documentElement.classList.add('tv-on', 'tv-estudio');
+  return { u, estado, renderer, render, visible: () => true, encender: t => { canal.cambio = t; } };
 }
 
 function etiquetaTextura(texto, w, h, o) {
