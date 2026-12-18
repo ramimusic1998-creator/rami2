@@ -420,8 +420,8 @@ function televisor() {
         vec2 wb = w - uM * vec2(.004, .002) * (1. - uP);
         // ----- estudio oscuro: haz de luz cenital con bruma -----
         float by = c.y - uS.y * .5 + uS.y * .018;             // línea donde apoyan las patas del televisor
-        float fy = by - .06, byk = by + .03, eg = .03;        // borde frontal, borde trasero y grosor de la mesa
-        float hwF = uS.x * .82, hwB = uS.x * .7;
+        float fy = by - .11, byk = by + .03, eg = .034;        // borde frontal, borde trasero y grosor de la mesa
+        float hwF = uS.x * .86, hwB = uS.x * .68;
         vec3 col = vec3(.014, .014, .017);
         // foco colgante que se balancea como un péndulo; el haz sigue su ángulo
         float aL = .075 * sin(uTime * 1.15) + .012 * sin(uTime * 2.3 + 1.);
@@ -449,16 +449,32 @@ function televisor() {
         }
         // canto frontal de la mesa
         if (w.y <= fy && w.y > fy - eg && abs(w.x - c.x) < hwF) {
-          col = vec3(.034, .024, .017) * (.6 + .8 * luz) + vec3(.2, .17, .13) * smoothstep(fy - .004, fy, w.y) * luz;
+          float vc = .7 + .45 * fbm(vec2((w.x - c.x) * 30., (w.y - fy) * 400.)) + .15 * sin((w.x - c.x) * 260. + fbm(vec2((w.x - c.x) * 6., 0.)) * 8.);
+          col = vec3(.034, .022, .014) * vc * (.6 + .8 * luz) + vec3(.2, .17, .13) * smoothstep(fy - .004, fy, w.y) * luz;
         }
         // superficie de madera oscura
         if (w.y < byk && w.y >= fy) {
           float t = (byk - w.y) / (byk - fy);
           float hw = mix(hwB, hwF, t);
           if (abs(w.x - c.x) < hw) {
-            float veta = fbm(vec2((w.x - c.x) * 2.2, t * 22.)) * .6 + fbm(vec2((w.x - c.x) * 9., t * 70.)) * .4;
-            vec3 m = vec3(.085, .056, .036) * (.75 + .5 * veta);
-            m *= .35 + 1.25 * luz * mix(.7, 1., t);
+            // madera: tablones a lo largo, vetas onduladas, poros, nudos y uniones
+            float xx = (w.x - c.x) / hw;                         // -1..1 a lo ancho de la mesa
+            float tab = floor(t * 5.);
+            float tl = fract(t * 5.);
+            float off = h(vec2(tab, 3.)) * 9.;
+            float ond = fbm(vec2(xx * 1.6 + off, tab * 1.7)) * 2.2;
+            float vet = sin((t * 5. + ond * .35) * 22. + fbm(vec2(xx * 5. + off, t * 3.)) * 6.);
+            float veta = smoothstep(-.2, .9, vet) * .55 + fbm(vec2(xx * 3. + off, t * 40.)) * .45;
+            float poro = vn(vec2(xx * 420. + off * 50., t * 260.));
+            vec2 nd = vec2((xx - (h(vec2(tab, 7.)) * 1.6 - .8)) * 6., (tl - .5) * 2.);
+            float nudo = exp(-dot(nd, nd) * 1.4) * step(.55, h(vec2(tab, 11.)));
+            vec3 m = mix(vec3(.07, .04, .022), vec3(.2, .125, .07), veta);
+            m *= .85 + .3 * h(vec2(tab, 5.));                     // cada tablón con su tono
+            m *= .88 + .2 * poro;
+            m = mix(m, vec3(.03, .017, .01), nudo * .8);
+            m *= mix(.35, 1., smoothstep(0., .06, tl) * smoothstep(1., .94, tl));   // juntas entre tablones
+            m += vec3(.04, .03, .02) * smoothstep(.5, 1., fbm(vec2(xx * 8., t * 90.))) * .5;   // rayones y desgaste
+            m *= .3 + 1.5 * luz * mix(.65, 1., t);
             m += vec3(.16, .14, .11) * pow(luz, 3.) * smoothstep(.55, 1., t) * .35;
             // sombra del televisor sobre la mesa (más oscura junto a las patas)
             float dx = abs(w.x - c.x) - uS.x * .45;
