@@ -832,6 +832,104 @@ function portadaScroll(tv, p) {
 
 /* ================= Booking: casete VHS ================= */
 
+function caraCasete(logoImg) {
+  // Cara frontal de un casete de audio, dibujada a escala (100 × 63,8 mm)
+  const W = 2048, H = Math.round(2048 * 63.8 / 100), k = W / 100;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const mm = v => v * k;
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(mm(X), mm(Y), mm(w), mm(h), mm(r)); };
+  // cuerpo negro con textura moleteada
+  rr(0, 0, 100, 63.8, 1.8); x.fillStyle = '#0e0e10'; x.fill();
+  x.save(); rr(0, 0, 100, 63.8, 1.8); x.clip();
+  x.strokeStyle = 'rgba(255,255,255,.035)'; x.lineWidth = 2;
+  for (let i = -H; i < W; i += 9) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); x.beginPath(); x.moveTo(i + H, 0); x.lineTo(i, H); x.stroke(); }
+  const ruido = x.getImageData(0, 0, W, H), d = ruido.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 10; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  x.putImageData(ruido, 0, 0);
+  x.restore();
+  // marco interior en relieve
+  rr(2.6, 2.6, 94.8, 46, 1.2); x.strokeStyle = 'rgba(255,255,255,.08)'; x.lineWidth = 3; x.stroke();
+  rr(2.9, 2.9, 94.2, 45.4, 1.1); x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 2; x.stroke();
+  // etiqueta
+  rr(7.5, 6.2, 85, 38.5, 1.4); x.fillStyle = '#ebe4d3'; x.fill();
+  const gl = x.createLinearGradient(0, mm(6), 0, mm(45)); gl.addColorStop(0, 'rgba(255,255,255,.18)'); gl.addColorStop(1, 'rgba(0,0,0,.08)');
+  x.fillStyle = gl; x.fill();
+  // casilla de cara A
+  rr(10, 8.6, 6, 6.4, .5); x.fillStyle = '#1a1a1c'; x.fill();
+  x.fillStyle = '#ebe4d3'; x.font = `700 ${mm(5.2)}px Inter,Arial,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('A', mm(13), mm(12)); x.textAlign = 'left';
+  // renglones y texto escrito a mano
+  x.strokeStyle = '#2a2a2c'; x.lineWidth = 2.2;
+  [11.6, 15.6, 19.6].forEach(y => { x.beginPath(); x.moveTo(mm(19), mm(y)); x.lineTo(mm(89.5), mm(y)); x.stroke(); });
+  x.fillStyle = '#23315e'; x.textBaseline = 'alphabetic';
+  x.font = `italic 500 ${mm(3.6)}px "Cormorant SC","Cormorant Garamond",Georgia,serif`;
+  x.save(); x.translate(mm(21), mm(11.1)); x.rotate(-0.012); x.fillText('Nos vemos en la pista', 0, 0); x.restore();
+  x.save(); x.translate(mm(21), mm(15.1)); x.rotate(0.006); x.fillText('Booking · hello@ramimusic.co', 0, 0); x.restore();
+  x.save(); x.translate(mm(21), mm(19.1)); x.rotate(-0.006); x.fillText('Manizales · 1998 — 2027', 0, 0); x.restore();
+  // franja naranja y roja
+  x.fillStyle = '#e8834a'; x.fillRect(mm(7.5), mm(22.4), mm(85), mm(2.1));
+  x.fillStyle = '#c2412f'; x.fillRect(mm(7.5), mm(24.5), mm(85), mm(.7));
+  // textos técnicos
+  x.fillStyle = '#2a2a2c'; x.font = `500 ${mm(1.9)}px Inter,Arial,sans-serif`;
+  x.fillText('Normal Bias', mm(10), mm(30)); x.fillText('EQ·120µs', mm(10), mm(32.6));
+  x.fillText('Noise', mm(78.5), mm(28.6)); x.fillText('Reduction', mm(78.5), mm(31));
+  x.lineWidth = 2; x.strokeStyle = '#2a2a2c';
+  x.strokeRect(mm(78.5), mm(32), mm(1.8), mm(1.8)); x.fillText('IN', mm(81), mm(33.7));
+  x.strokeRect(mm(78.5), mm(34.6), mm(1.8), mm(1.8)); x.fillText('OUT', mm(81), mm(36.3));
+  // ventana de los carretes
+  rr(25, 26.6, 50, 11.4, 1.6); x.fillStyle = '#0c0c0e'; x.fill();
+  rr(25, 26.6, 50, 11.4, 1.6); x.strokeStyle = '#3a3a3e'; x.lineWidth = 3; x.stroke();
+  [33.8, 66.2].forEach(cx => {
+    x.beginPath(); x.arc(mm(cx), mm(32.3), mm(4.7), 0, Math.PI * 2); x.fillStyle = '#050506'; x.fill();
+    x.strokeStyle = '#2b2b2e'; x.lineWidth = 3; x.stroke();
+  });
+  // visor central con la cinta
+  rr(42, 28.2, 16, 8.2, .6); x.fillStyle = '#1b130c'; x.fill();
+  const gc = x.createLinearGradient(mm(42), 0, mm(58), 0); gc.addColorStop(0, '#3b2414'); gc.addColorStop(.55, '#5a3820'); gc.addColorStop(.56, '#d8d2c4'); gc.addColorStop(1, '#ece6d8');
+  rr(43, 29, 14, 6.6, .4); x.fillStyle = gc; x.fill();
+  rr(42, 28.2, 16, 8.2, .6); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill();
+  // logo de RAMI como título, en negro
+  if (logoImg && logoImg.naturalWidth) {
+    const lh = mm(4.6), lw = lh * logoImg.naturalWidth / logoImg.naturalHeight;
+    const t = document.createElement('canvas'); t.width = Math.ceil(lw); t.height = Math.ceil(lh);
+    const tx = t.getContext('2d'); tx.drawImage(logoImg, 0, 0, lw, lh); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#1a1a1c'; tx.fillRect(0, 0, lw, lh);
+    x.drawImage(t, (W - lw) / 2, mm(39.2));
+  }
+  // zona inferior trapezoidal con los agujeros
+  x.beginPath(); x.moveTo(mm(17), mm(63.8)); x.lineTo(mm(21.5), mm(49.2)); x.lineTo(mm(78.5), mm(49.2)); x.lineTo(mm(83), mm(63.8)); x.closePath();
+  x.fillStyle = '#141417'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 3; x.stroke();
+  x.fillStyle = '#060607';
+  [[27.5, 57.2, 3.2, 3.2, .4], [67.3, 57.2, 3.2, 3.2, .4]].forEach(([X, Y, w, h, r]) => { rr(X, Y, w, h, r); x.fill(); });
+  [37.5, 62.5].forEach(cx => { x.beginPath(); x.arc(mm(cx), mm(58.8), mm(1.7), 0, Math.PI * 2); x.fill(); });
+  rr(45.2, 58.6, 9.6, 3.6, .5); x.fill();
+  // tornillos
+  const tornillo = (X, Y) => {
+    const g = x.createRadialGradient(mm(X - .4), mm(Y - .4), 1, mm(X), mm(Y), mm(1.5));
+    g.addColorStop(0, '#d8d8d8'); g.addColorStop(.6, '#8a8a8e'); g.addColorStop(1, '#3a3a3e');
+    x.beginPath(); x.arc(mm(X), mm(Y), mm(1.45), 0, Math.PI * 2); x.fillStyle = g; x.fill();
+    x.strokeStyle = '#2a2a2e'; x.lineWidth = 3; x.beginPath(); x.moveTo(mm(X - .9), mm(Y)); x.lineTo(mm(X + .9), mm(Y)); x.moveTo(mm(X), mm(Y - .9)); x.lineTo(mm(X), mm(Y + .9)); x.stroke();
+  };
+  [[3.6, 3.6], [96.4, 3.6], [3.6, 60.2], [96.4, 60.2], [50, 53.2]].forEach(p => tornillo(...p));
+  return c;
+}
+
+function rueda() {
+  // carrete blanco con dientes, como en los casetes de verdad
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'), m = S / 2;
+  const g = x.createRadialGradient(m - 20, m - 20, 10, m, m, m);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfcbc2');
+  x.beginPath(); x.arc(m, m, m - 4, 0, Math.PI * 2); x.fillStyle = g; x.fill();
+  x.globalCompositeOperation = 'destination-out';
+  x.beginPath(); x.arc(m, m, m * .56, 0, Math.PI * 2); x.fill();
+  x.globalCompositeOperation = 'source-over';
+  x.fillStyle = '#e9e5dc';
+  for (let i = 0; i < 6; i++) { x.save(); x.translate(m, m); x.rotate(i * Math.PI / 3); x.fillRect(-11, -m * .58, 22, 34); x.restore(); }
+  x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 3; x.beginPath(); x.arc(m, m, m - 5, 0, Math.PI * 2); x.stroke();
+  return c;
+}
+
 function casete() {
   const foot = document.getElementById('booking');
   if (!foot) return;
@@ -849,52 +947,39 @@ function casete() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.5;
+  scene.environmentIntensity = 0.55;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   cam.position.set(0, 0, 9);
   const g = new THREE.Group(); scene.add(g);
-  const negro = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.42, metalness: 0.1 });
-  const cuerpo = new THREE.Mesh(new RoundedBoxGeometry(4.6, 2.6, 0.62, 6, 0.08), negro);
-  g.add(cuerpo);
-  // etiqueta
-  const lc = document.createElement('canvas'); lc.width = 1024; lc.height = 300;
-  const x = lc.getContext('2d');
-  x.fillStyle = '#efebe3'; x.fillRect(0, 0, 1024, 300);
-  x.fillStyle = SUN; x.fillRect(0, 0, 1024, 54);
-  x.fillStyle = '#0a0a0b'; x.font = '600 26px Inter,sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '6px';
-  x.fillText('SP · T-120 · VHS', 34, 37);
-  x.textAlign = 'right'; x.fillText('1998 — 2027', 990, 37); x.textAlign = 'left';
-  x.font = '800 92px "Monument Extended","Archivo",sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '2px';
-  x.fillText('RAMI', 34, 160);
-  x.font = '500 30px Inter,sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '5px';
-  x.fillStyle = '#5f5c56'; x.fillText('BOOKING & PRENSA · HELLO@RAMIMUSIC.CO', 36, 240);
-  x.strokeStyle = 'rgba(10,10,11,.18)'; x.lineWidth = 2; for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(470, 112 + i * 28); x.lineTo(990, 112 + i * 28); x.stroke(); }
-  x.font = 'italic 400 40px "Cormorant SC",serif'; x.fillStyle = '#8a6d25'; if ('letterSpacing' in x) x.letterSpacing = '0px'; x.fillText('nos vemos en la pista', 480, 150);
-  const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 4;
-  const etiqueta = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 1.14), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.8 }));
-  etiqueta.position.set(0, 0.55, 0.312); g.add(etiqueta);
-  // ventana con los carretes
-  const ventana = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.78), new THREE.MeshPhysicalMaterial({ color: 0x1a1a1c, transparent: true, opacity: 0.35, roughness: 0.05, clearcoat: 1 }));
-  ventana.position.set(0, -0.55, 0.316); g.add(ventana);
-  const hueco = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.78), new THREE.MeshBasicMaterial({ color: 0x050506 }));
-  hueco.position.set(0, -0.55, 0.302); g.add(hueco);
-  const carretes = [];
-  [-0.72, 0.72].forEach((cx, i) => {
-    const r = new THREE.Group();
-    const cinta = new THREE.Mesh(new THREE.CylinderGeometry(i ? 0.26 : 0.36, i ? 0.26 : 0.36, 0.05, 48), new THREE.MeshStandardMaterial({ color: 0x2b1d12, roughness: 0.35, metalness: 0.3 }));
-    cinta.rotation.x = Math.PI / 2; r.add(cinta);
-    const eje = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 6), new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.5 }));
-    eje.rotation.x = Math.PI / 2; eje.position.z = 0.01; r.add(eje);
-    for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.07), new THREE.MeshStandardMaterial({ color: 0x0a0a0b })); s.position.set(Math.cos(k * Math.PI / 3) * 0.08, Math.sin(k * Math.PI / 3) * 0.08, 0.02); s.rotation.z = k * Math.PI / 3; r.add(s); }
-    r.position.set(cx, -0.55, 0.31); g.add(r); carretes.push(r);
+  const CW = 4.6, CH = 4.6 * 63.8 / 100, CD = 0.5, u = CW / 100;
+  const negro = new THREE.MeshStandardMaterial({ color: 0x161619, roughness: 0.5, metalness: 0.05 });
+  g.add(new THREE.Mesh(new RoundedBoxGeometry(CW, CH, CD, 6, 0.07), negro));
+  const caraTex = new THREE.CanvasTexture(document.createElement('canvas'));
+  const cara = new THREE.Mesh(new THREE.PlaneGeometry(CW - 0.02, CH - 0.02), new THREE.MeshStandardMaterial({ map: caraTex, roughness: 0.55, metalness: 0.02 }));
+  cara.position.z = CD / 2 + 0.002; g.add(cara);
+  const pintar = img => {
+    const t = new THREE.CanvasTexture(caraCasete(img)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    cara.material.map = t; cara.material.needsUpdate = true;
+  };
+  const logo = new Image(); logo.onload = () => pintar(logo); logo.onerror = () => pintar(null); logo.src = 'assets/logo-hd.png';
+  pintar(null);
+  // vidrio de la ventana con brillo
+  const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(50 * u, 11.4 * u), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05, depthWrite: false }));
+  vidrio.renderOrder = 2;
+  vidrio.position.set(0, CH / 2 - 32.3 * u, CD / 2 + 0.02); g.add(vidrio);
+  // carretes que giran
+  const rt = new THREE.CanvasTexture(rueda()); rt.colorSpace = THREE.SRGBColorSpace; rt.anisotropy = 8;
+  const carretes = [33.8, 66.2].map(cx => {
+    const r = new THREE.Mesh(new THREE.CircleGeometry(4.1 * u, 48), new THREE.MeshStandardMaterial({ map: rt, transparent: true, roughness: 0.6 }));
+    r.position.set(-CW / 2 + cx * u, CH / 2 - 32.3 * u, CD / 2 + 0.01); g.add(r); return r;
   });
-  [-1.95, 1.95].forEach(sx => { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 20), negro); t.rotation.x = Math.PI / 2; t.position.set(sx, -1.05, 0.32); g.add(t); });
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 4, 6); scene.add(key);
-  const rim = new THREE.SpotLight(0xc9a13b, 60, 20, 0.6, 0.5, 1.3); rim.position.set(-5, 2, -2); rim.target = cuerpo; scene.add(rim);
+  const key = new THREE.DirectionalLight(0xfff4e6, 1.7); key.position.set(3, 4, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(-4, -1, 5); scene.add(fill);
+  const rim = new THREE.SpotLight(0xc9a13b, 60, 20, 0.6, 0.5, 1.3); rim.position.set(-5, 2, -2); rim.target = g; scene.add(rim);
 
   const est = { rx: 0.5, ry: -0.9, mx: 0, my: 0, giro: 0 };
   const medir = () => { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
-    cam.position.z = cam.aspect < 1.4 ? 9 * 1.4 / cam.aspect : 9; cam.updateProjectionMatrix(); };
+    cam.position.z = cam.aspect < 1.4 ? 7.6 * 1.4 / cam.aspect : 7.6; cam.updateProjectionMatrix(); };
   medir(); addEventListener('resize', medir);
   gsap.to(est, { rx: -0.08, ry: 0.18, ease: 'none', scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'bottom 40%', scrub: 1 } });
   foot.addEventListener('pointermove', e => gsap.to(est, { mx: (e.clientX / innerWidth - 0.5), my: (e.clientY / innerHeight - 0.5), duration: 1 }));
