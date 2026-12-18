@@ -271,8 +271,8 @@ function tracking() {
 // Portada: un televisor de tubo real (foto recortada, gris carbón, con el logo de RAMI) en un estudio
 // minimalista oscuro. La pantalla tiene dos canales: CH 03 (el video) y CH 04 (las próximas fechas, como
 // un menú de televisión de los 90). Cambian solos o con un clic. El scroll lleva la cámara hasta la pantalla.
-const TV_A = 1477 / 1146;
-const TV_Q = [[0.1659, 0.1309], [0.8429, 0.1309], [0.8429, 0.7855], [0.1659, 0.7855]]; // TL, TR, BR, BL de la pantalla
+const TV_A = 1477 / 1094;
+const TV_Q = [[0.1659, 0.1371], [0.8429, 0.1371], [0.8429, 0.8229], [0.1659, 0.8229]]; // TL, TR, BR, BL de la pantalla
 
 function homografia(q) {               // cuadrado unidad -> cuadrilátero (Heckbert)
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
@@ -431,7 +431,7 @@ function televisor() {
         vec2 c = uC + uM * vec2(.010, .006) * (1. - uP);
         vec2 wb = w - uM * vec2(.004, .002) * (1. - uP);
         // ----- estudio oscuro: haz de luz cenital con bruma -----
-        float by = c.y - uS.y * .5 + uS.y * .018;             // línea donde apoyan las patas del televisor
+        float by = c.y - uS.y * .5 + uS.y * .003;             // línea donde apoyan las patas del televisor
         float fy = by - .11, byk = by + .03, eg = .034;        // borde frontal, borde trasero y grosor de la mesa
         float hwF = uS.x * .86, hwB = uS.x * .68;
         vec3 col = vec3(.014, .014, .017);
@@ -551,7 +551,7 @@ function televisor() {
         }
         col = mix(col, tvc, T.a);
         // bombillito de encendido del televisor
-        vec2 ledD = (ti - vec2(.731, .929)) * vec2(uS.x, uS.y);
+        vec2 ledD = (ti - vec2(.731, .9717)) * vec2(uS.x, uS.y);
         float ledR = dot(ledD, ledD);
         float led = uOn * (.85 + .15 * sin(uTime * 2.2));
         col = mix(col, vec3(1., .2, .12) * 1.4, smoothstep(.0000045, .0000015, ledR) * led * T.a);
