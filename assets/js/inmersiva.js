@@ -432,9 +432,10 @@ function televisor() {
         float xMesa = L.x + dirL.x * ((by - L.y) / dirL.y);     // donde el eje del haz toca la mesa
         vec2 pw = (wb - vec2(xMesa, c.y)) * vec2(.75, 1.);
         col += vec3(.15, .14, .13) * exp(-dot(pw, pw) / .06);
-        vec2 dB = wb - L;
+        vec2 Lb = L - dirL * .135;                               // ápice virtual: el cono tiene el ancho de la boca
+        vec2 dB = w - Lb;
         float aB = dot(dB, dirL), pB = abs(dot(dB, nL)) / max(aB, .001);
-        float beam = smoothstep(.85, .28, pB) * step(0., aB) * smoothstep(1.5, .1, aB);
+        float beam = smoothstep(.75, .5, pB) * smoothstep(.13, .16, aB) * smoothstep(1.6, .2, aB);
         float haze = fbm(wb * vec2(2.2, 3.2) + vec2(uTime * .025, -uTime * .04));
         col += vec3(1., .9, .74) * beam * (.05 + .12 * haze);
         // la mesa proyecta sombra sobre la pared de atrás
@@ -488,8 +489,8 @@ function televisor() {
         col += (h(wb * 900. + fract(uTime * 7.)) - .5) * .01;
         // ----- el televisor -----
         vec4 T = tv(w, c);
-        vec2 dT = w - L; float aT = dot(dT, dirL), pT = abs(dot(dT, nL)) / max(aT, .001);
-        float spotT = smoothstep(.95, .2, pT) * step(0., aT);
+        vec2 dT = w - Lb; float aT = dot(dT, dirL), pT = abs(dot(dT, nL)) / max(aT, .001);
+        float spotT = smoothstep(.85, .3, pT) * step(.13, aT);
         vec3 tvc = T.rgb * (.32 + 1.05 * spotT * mix(.55, 1.15, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y)));
         tvc += vec3(1., .88, .7) * .22 * spotT * smoothstep(c.y + uS.y * .36, c.y + uS.y * .5, w.y) * T.a;   // brillo en el lomo
         // pantalla
@@ -539,19 +540,23 @@ function televisor() {
         metal += vec3(.25, .24, .23) * exp(-pow((g - .62) / .06, 2.)) * .15;
         metal += vec3(1., .78, .5) * .3 * pow(tS, 6.);                                          // la luz rebota en el borde
         col = mix(col, metal, dentro);
-        // labio inferior brillante
-        float lab = (1. - smoothstep(.0028, .0028 + px, abs(la + .0014))) * (1. - smoothstep(.079 - px, .079, abs(ls)));
-        col = mix(col, vec3(.85, .75, .6), lab * .8);
-        // interior iluminado y bombillo esmerilado
-        float inte = (1. - smoothstep(.074 - px, .074, abs(ls))) * smoothstep(-px, 0., la) * (1. - smoothstep(.009 - px, .009, la));
-        col = mix(col, vec3(1., .86, .62) * (.7 + .3 * (1. - pow(ls / .074, 2.))), inte * (1. - smoothstep(.0, .009, la)) * .9);
-        vec2 bq = vec2(ls / .022, (la - .002) / .011);
-        float bul = 1. - smoothstep(.85, 1., length(bq));
-        col = mix(col, vec3(1., .98, .92), bul);
-        // halo y destello
-        float dd2 = dot(dl - dirL * .006, dl - dirL * .006);
-        col += vec3(1., .88, .66) * (exp(-dd2 / .0012) * .55 + exp(-dd2 / .012) * .18);
-        col += vec3(1., .9, .75) * exp(-pow((la - .004) / .0025, 2.)) * exp(-abs(ls) / .05) * .07;
+        // boca de la lámpara vista un poco desde abajo: una elipse con el interior encendido
+        float ex = .078, ey = .017;
+        float eo = length(vec2(ls / ex, la / ey));
+        float bocaIn = 1. - smoothstep(1. - px / ey * .6, 1., eo);
+        float abajo = smoothstep(-px, px, la);                     // solo la mitad de la elipse que asoma por debajo
+        vec3 interior = mix(vec3(.55, .38, .2), vec3(1., .88, .66), smoothstep(1., .15, eo));
+        col = mix(col, interior, bocaIn * abajo);
+        // bombillo dentro, asomando
+        vec2 bq = vec2(ls / .024, (la + .004) / .012);
+        float bul = (1. - smoothstep(.8, 1., length(bq))) * step(-.0005, la) * bocaIn;
+        col = mix(col, vec3(1., .99, .95), bul);
+        // aro metálico del borde
+        float aro = smoothstep(.9, .97, eo) * (1. - smoothstep(1.03, 1.1, eo));
+        col = mix(col, vec3(.7, .6, .48) * (.5 + .5 * abajo), aro * .9);
+        // brillo suave solo hacia abajo, saliendo de la boca
+        float dd2 = dot(dl - dirL * .02, dl - dirL * .02);
+        col += vec3(1., .86, .62) * (exp(-dd2 / .0016) * .35 + exp(-dd2 / .014) * .12) * smoothstep(-.005, .02, la);
         // la pantalla ilumina el bisel y el piso
         vec3 med = texture2D(uScr, vec2(.5), 7.).rgb * uOn;
         vec2 sw = (w - (c + vec2(-.005, .03) * uS)) / (uS * vec2(.46, .4));
