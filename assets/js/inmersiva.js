@@ -188,7 +188,7 @@ function play(listo) {
   el.className = 'vhs-play';
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="osd tl">▶ PLAY</div><div class="osd tr">SP</div>
-    <div class="osd mid"><span class="cnt">0:00:00:00</span><small>RAMI · REEL 1998—2026</small></div>
+    <div class="osd mid"><span class="cnt">0:00:00:00</span><small>RAMI · REEL 01</small></div>
     <div class="osd bl">CH 03</div><div class="osd br">${fechaCamcorder()}</div><div class="bars"></div><div class="snow"></div>`;
   document.body.appendChild(el);
   window.lenis?.stop();
@@ -866,7 +866,7 @@ function caraCasete(logoImg) {
   x.font = `italic 500 ${mm(3.6)}px "Cormorant SC","Cormorant Garamond",Georgia,serif`;
   x.save(); x.translate(mm(21), mm(11.1)); x.rotate(-0.012); x.fillText('Nos vemos en la pista', 0, 0); x.restore();
   x.save(); x.translate(mm(21), mm(15.1)); x.rotate(0.006); x.fillText('Booking · hello@ramimusic.co', 0, 0); x.restore();
-  x.save(); x.translate(mm(21), mm(19.1)); x.rotate(-0.006); x.fillText('Manizales · 1998 — 2027', 0, 0); x.restore();
+  x.save(); x.translate(mm(21), mm(19.1)); x.rotate(-0.006); x.fillText('Manizales · Colombia', 0, 0); x.restore();
   // franja naranja y roja
   x.fillStyle = '#e8834a'; x.fillRect(mm(7.5), mm(22.4), mm(85), mm(2.1));
   x.fillStyle = '#c2412f'; x.fillRect(mm(7.5), mm(24.5), mm(85), mm(.7));
