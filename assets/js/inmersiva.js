@@ -438,16 +438,17 @@ function televisor() {
         // foco colgante que se balancea como un péndulo; el haz sigue su ángulo
         float aL = .075 * sin(uTime * 1.15) + .012 * sin(uTime * 2.3 + 1.);
         vec2 dirL = vec2(sin(aL), -cos(aL));
-        vec2 piv = vec2(c.x, c.y + uS.y * .5 + .62);
-        vec2 L = piv + dirL * .54;                              // boca de la lámpara
+        float kL = clamp(uS.y / .6, .45, 1.);                   // la lámpara guarda proporción con el televisor
+        vec2 piv = vec2(c.x, c.y + uS.y * .5 + .62 * kL);
+        vec2 L = piv + dirL * .54 * kL;                              // boca de la lámpara
         vec2 nL = vec2(-dirL.y, dirL.x);
         float xMesa = L.x + dirL.x * ((by - L.y) / dirL.y);     // donde el eje del haz toca la mesa
         vec2 pw = (wb - vec2(xMesa, c.y)) * vec2(.75, 1.);
         col += vec3(.15, .14, .13) * exp(-dot(pw, pw) / .06);
-        vec2 Lb = L - dirL * .135;                               // ápice virtual: el cono tiene el ancho de la boca
+        vec2 Lb = L - dirL * .135 * kL;                               // ápice virtual: el cono tiene el ancho de la boca
         vec2 dB = w - Lb;
         float aB = dot(dB, dirL), pB = abs(dot(dB, nL)) / max(aB, .001);
-        float beam = smoothstep(.75, .5, pB) * smoothstep(.13, .16, aB) * smoothstep(1.6, .2, aB);
+        float beam = smoothstep(.75, .5, pB) * smoothstep(.13 * kL, .16 * kL, aB) * smoothstep(1.6, .2, aB);
         float haze = fbm(wb * vec2(2.2, 3.2) + vec2(uTime * .025, -uTime * .04));
         col += vec3(1., .9, .74) * beam * (.05 + .12 * haze);
         // la mesa proyecta sombra sobre la pared de atrás
@@ -523,7 +524,7 @@ function televisor() {
         // ----- el televisor -----
         vec4 T = tv(w, c);
         vec2 dT = w - Lb; float aT = dot(dT, dirL), pT = abs(dot(dT, nL)) / max(aT, .001);
-        float spotT = smoothstep(.85, .3, pT) * step(.13, aT);
+        float spotT = smoothstep(.85, .3, pT) * step(.13 * kL, aT);
         vec3 tvc = T.rgb * (.13 + 1.3 * spotT * mix(.55, 1.15, smoothstep(c.y - uS.y * .5, c.y + uS.y * .5, w.y)));
         tvc += vec3(1., .88, .7) * .22 * spotT * smoothstep(c.y + uS.y * .36, c.y + uS.y * .5, w.y) * T.a;   // brillo en el lomo
         // pantalla
@@ -558,9 +559,9 @@ function televisor() {
         col += vec3(1., .15, .08) * (exp(-ledR / .000012) * .9 + exp(-ledR / .00012) * .18) * led;
         col += vec3(1., .9, .74) * beam * .035 * haze;          // bruma delante del televisor
         // ----- la lámpara: cable, pantalla metálica y bombillo (bordes suavizados) -----
-        float px = max(fwidth(w.x), 1e-5) * 1.2;
-        vec2 dl = w - L; float la = dot(dl, dirL), ls = dot(dl, nL);
-        vec2 dc = w - piv; float ca = dot(dc, dirL), cs = dot(dc, nL);
+        float px = max(fwidth(w.x), 1e-5) * 1.2 / kL;
+        vec2 dl = (w - L) / kL; float la = dot(dl, dirL), ls = dot(dl, nL);
+        vec2 dc = (w - piv) / kL; float ca = dot(dc, dirL), cs = dot(dc, nL);
         float Hs = .095;                                          // alto de la pantalla
         // cable trenzado con un brillo
         float cab = (1. - smoothstep(.0011, .0011 + px, abs(cs))) * step(0., ca) * smoothstep(.54 - Hs - .022 + px, .54 - Hs - .022, ca);
@@ -615,10 +616,10 @@ function televisor() {
     const w = hero.clientWidth, hh = hero.clientHeight;
     renderer.setSize(w, hh, false);
     const A = w / hh; u.uA.value = A;
-    let th = A > 1 ? Math.min(0.6, (A * 0.42) / TV_A) : Math.min(0.36, (A * 0.94) / TV_A);
+    let th = A > 1 ? Math.min(0.6, (A * 0.42) / TV_A) : Math.min(0.28, (A * 0.82) / TV_A);
     let tw = th * TV_A;
     u.uS.value.set(tw, th);
-    u.uC.value.set(0, A > 1 ? -0.035 : 0.04);
+    u.uC.value.set(0, A > 1 ? -0.035 : 0.1 + th / 2);
     // centro y tamaño de la pantalla en el mundo
     const cx = TV_Q.reduce((s, q) => s + q[0], 0) / 4, cy = TV_Q.reduce((s, q) => s + q[1], 0) / 4;
     scrC.set(u.uC.value.x - tw / 2 + cx * tw, u.uC.value.y + th / 2 - cy * th);
