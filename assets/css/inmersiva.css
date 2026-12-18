@@ -6,26 +6,48 @@ html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
 .lenis.lenis-stopped{overflow:clip}
 
-/* Loader: líder de película */
-.leader{position:fixed;inset:0;z-index:200;background:#050506;display:grid;place-items:center;color:var(--text)}
-.leader svg{width:min(240px,48vw);height:auto;overflow:visible}
-.leader .ring{fill:none;stroke:rgba(239,235,227,.18);stroke-width:1}
-.leader .sweep{fill:var(--sun-soft)}
-.leader .cross{stroke:rgba(239,235,227,.25);stroke-width:1}
-.leader .num{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:64px;fill:var(--text);text-anchor:middle;dominant-baseline:central}
-.leader .cap{position:absolute;bottom:clamp(24px,6vh,60px);left:0;right:0;text-align:center;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+/* Entrada: cinta VHS "▶ PLAY" */
+.vhs-play{position:fixed;inset:0;z-index:200;background:#050506;color:#e9f0ff;font-family:'VT323',monospace;transform-origin:50% 50%;overflow:hidden}
+.vhs-play .osd{position:absolute;font-size:clamp(22px,2.6vw,34px);letter-spacing:2px;text-shadow:2px 0 rgba(255,40,70,.6),-2px 0 rgba(40,220,255,.6)}
+.vhs-play .tl{top:7vh;left:6vw;animation:blink 1s steps(2) infinite}
+.vhs-play .tr{top:7vh;right:6vw}
+.vhs-play .bl{bottom:7vh;left:6vw}
+.vhs-play .br{bottom:7vh;right:6vw}
+.vhs-play .mid{top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:clamp(46px,7vw,96px);line-height:1}
+.vhs-play .mid small{display:block;margin-top:12px;font-size:clamp(14px,1.4vw,20px);letter-spacing:4px;color:rgba(233,240,255,.55)}
+.vhs-play .bars{position:absolute;left:0;right:0;height:18vh;top:-20vh;background:linear-gradient(180deg,transparent,rgba(255,255,255,.07) 40%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.07) 60%,transparent);animation:roll 2.2s linear infinite}
+.vhs-play .snow{position:absolute;inset:-50%;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(3) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes roll{to{top:110vh}}
 
 /* Logo de partículas en la portada */
 .fx .hero-particles{position:absolute;inset:0;z-index:2;pointer-events:none;width:100%;height:100%}
 .fx.gl-logo .hero-logo{opacity:0}
 .fx .hero-video{scale:var(--hz,1);filter:brightness(var(--hb,1))}
 
-/* Timecode de película */
-.timecode{position:fixed;left:clamp(14px,2.4vw,28px);bottom:clamp(12px,2vh,22px);z-index:60;display:flex;gap:14px;align-items:center;font:500 10px/1 'Inter',sans-serif;letter-spacing:2px;text-transform:uppercase;color:rgba(239,235,227,.62);pointer-events:none;mix-blend-mode:difference;font-variant-numeric:tabular-nums}
-.timecode i{width:6px;height:6px;border-radius:50%;background:#d8402f;animation:rec 1.6s steps(2) infinite}
-.timecode b{font-weight:500;color:var(--text)}
-@keyframes rec{50%{opacity:.2}}
-@media(max-width:600px){.timecode{display:none}}
+/* Visor de camcorder */
+.camcorder{position:fixed;left:clamp(14px,2.4vw,28px);right:clamp(14px,2.4vw,28px);bottom:clamp(10px,2vh,20px);z-index:60;display:flex;justify-content:space-between;align-items:center;font-family:'VT323',monospace;font-size:20px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(239,235,227,.82);pointer-events:none;text-shadow:1px 0 rgba(255,40,70,.45),-1px 0 rgba(40,220,255,.45);font-variant-numeric:tabular-nums}
+.camcorder i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e2402f;margin-right:8px;vertical-align:1px;animation:blink 1.4s steps(2) infinite}
+.camcorder .sp{margin:0 10px;color:var(--sun)}
+.camcorder .s{color:var(--text);margin-right:14px}
+@media(max-width:600px){.camcorder{font-size:16px}.camcorder .d{display:none}}
+
+/* Líneas de tracking al hacer scroll rápido */
+.vhs-track{position:fixed;left:0;right:0;top:0;height:9vh;z-index:70;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-linear-gradient(180deg,rgba(255,255,255,.0) 0 2px,rgba(255,255,255,.18) 2px 3px),linear-gradient(90deg,rgba(255,40,70,.15),rgba(40,220,255,.15))}
+
+/* Líneas de tubo muy suaves en toda la página */
+.fx body::after{content:"";position:fixed;inset:0;z-index:79;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.16) 2px 3px);opacity:.35}
+
+/* Portada con televisor 3D */
+.tv-on .hero-video,.tv-on .hero-blur{opacity:0}
+.tv-on .hero{background:radial-gradient(120% 90% at 40% 45%,#141210 0%,#050506 60%)}
+
+/* Casete VHS en booking */
+.tape{width:min(760px,100%);height:clamp(220px,32vw,380px);margin:-30px auto 10px}
+.tape canvas{width:100%;height:100%;display:block}
+
+/* Líneas de tubo en los videos de En cabina */
+.chap .scan{position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 2px 3px);mix-blend-mode:multiply}
 
 /* Cursor acompañante */
 .cursor{position:fixed;top:0;left:0;z-index:150;opacity:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--text);mix-blend-mode:difference;pointer-events:none;transition:width .35s cubic-bezier(.16,.8,.3,1),height .35s cubic-bezier(.16,.8,.3,1),margin .35s cubic-bezier(.16,.8,.3,1)}
