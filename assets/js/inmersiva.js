@@ -930,6 +930,66 @@ function rueda() {
   return c;
 }
 
+function mapasCasete(cara) {
+  // relieve y rugosidad de la cara del casete (mismas medidas que la textura de color)
+  const W = cara.width, H = cara.height, k = W / 100, mm = v => v * k;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
+  const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(mm(X), mm(Y), mm(w), mm(h), mm(r)); };
+  // relieve
+  const [b, x] = mk();
+  x.fillStyle = '#808080'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#9a9a9a'; x.lineWidth = 3;
+  for (let i = -H; i < W; i += 10) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); x.beginPath(); x.moveTo(i + H, 0); x.lineTo(i, H); x.stroke(); }
+  x.lineWidth = 6; x.strokeStyle = '#c8c8c8'; rr(x, 2.6, 2.6, 94.8, 46, 1.2); x.stroke();
+  x.beginPath(); x.moveTo(mm(17), mm(63.8)); x.lineTo(mm(21.5), mm(49.2)); x.lineTo(mm(78.5), mm(49.2)); x.lineTo(mm(83), mm(63.8)); x.closePath();
+  x.fillStyle = '#a4a4a4'; x.fill();
+  // la etiqueta es papel: plana, con fibra fina y un borde que sobresale
+  rr(x, 7.5, 6.2, 85, 38.5, 1.4); x.fillStyle = '#b4b4b4'; x.fill();
+  const img = x.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 16; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  x.putImageData(img, 0, 0);
+  [[3.6, 3.6], [96.4, 3.6], [3.6, 60.2], [96.4, 60.2], [50, 53.2]].forEach(([X, Y]) => {
+    const g = x.createRadialGradient(mm(X), mm(Y), 0, mm(X), mm(Y), mm(1.5)); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#909090');
+    x.beginPath(); x.arc(mm(X), mm(Y), mm(1.45), 0, 7); x.fillStyle = g; x.fill();
+    x.strokeStyle = '#404040'; x.lineWidth = 5; x.beginPath(); x.moveTo(mm(X - .9), mm(Y)); x.lineTo(mm(X + .9), mm(Y)); x.moveTo(mm(X), mm(Y - .9)); x.lineTo(mm(X), mm(Y + .9)); x.stroke();
+  });
+  // rugosidad: plástico satinado, papel mate, tornillos brillantes
+  const [r, y] = mk();
+  y.fillStyle = '#6a6a6a'; y.fillRect(0, 0, W, H);
+  y.beginPath(); y.moveTo(mm(17), mm(63.8)); y.lineTo(mm(21.5), mm(49.2)); y.lineTo(mm(78.5), mm(49.2)); y.lineTo(mm(83), mm(63.8)); y.closePath(); y.fillStyle = '#585858'; y.fill();
+  rr(y, 7.5, 6.2, 85, 38.5, 1.4); y.fillStyle = '#e2e2e2'; y.fill();
+  [[3.6, 3.6], [96.4, 3.6], [3.6, 60.2], [96.4, 60.2], [50, 53.2]].forEach(([X, Y]) => { y.beginPath(); y.arc(mm(X), mm(Y), mm(1.45), 0, 7); y.fillStyle = '#303030'; y.fill(); });
+  const ri = y.getImageData(0, 0, W, H), rd = ri.data;
+  for (let i = 0; i < rd.length; i += 4) { const n = (Math.random() - .5) * 22; rd[i] += n; rd[i + 1] += n; rd[i + 2] += n; }
+  y.putImageData(ri, 0, 0);
+  // metalicidad: solo los tornillos
+  const [m, z] = mk();
+  z.fillStyle = '#000'; z.fillRect(0, 0, W, H);
+  [[3.6, 3.6], [96.4, 3.6], [3.6, 60.2], [96.4, 60.2], [50, 53.2]].forEach(([X, Y]) => { z.beginPath(); z.arc(mm(X), mm(Y), mm(1.45), 0, 7); z.fillStyle = '#fff'; z.fill(); });
+  return { bump: b, rough: r, metal: m };
+}
+
+function fondoVentana() {
+  // el interior hundido detrás de la ventana: plástico oscuro, agujeros de los carretes y la cinta
+  const W = 1024, H = Math.round(1024 * 11.4 / 50), k = W / 50, mm = v => v * k;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#060607'); g.addColorStop(1, '#141416');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // cinta enrollada vista a través del plástico
+  [8.8, 41.2].forEach((cx, i) => {
+    const rad = i ? 4.4 : 6.2;
+    const t = x.createRadialGradient(mm(cx), mm(5.7), mm(2), mm(cx), mm(5.7), mm(rad));
+    t.addColorStop(0, '#2a1a0f'); t.addColorStop(.85, '#4a2d18'); t.addColorStop(1, '#2a1a0f');
+    x.beginPath(); x.arc(mm(cx), mm(5.7), mm(rad), 0, 7); x.fillStyle = t; x.fill();
+    x.strokeStyle = 'rgba(255,220,180,.06)'; x.lineWidth = 1;
+    for (let q = 2.5; q < rad; q += .18) { x.beginPath(); x.arc(mm(cx), mm(5.7), mm(q), 0, 7); x.stroke(); }
+  });
+  // visor central
+  x.fillStyle = 'rgba(236,230,216,.9)'; x.beginPath(); x.roundRect(mm(26), mm(2.6), mm(6), mm(6.2), mm(.3)); x.fill();
+  return c;
+}
+
 function casete() {
   const foot = document.getElementById('booking');
   if (!foot) return;
@@ -944,44 +1004,68 @@ function casete() {
   catch (e) { wrap.remove(); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
-  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  cam.position.set(0, 0, 9);
+  scene.environmentIntensity = 0.45;
+  const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
   const g = new THREE.Group(); scene.add(g);
-  const CW = 4.6, CH = 4.6 * 63.8 / 100, CD = 0.5, u = CW / 100;
-  const negro = new THREE.MeshStandardMaterial({ color: 0x161619, roughness: 0.5, metalness: 0.05 });
-  g.add(new THREE.Mesh(new RoundedBoxGeometry(CW, CH, CD, 6, 0.07), negro));
-  const caraTex = new THREE.CanvasTexture(document.createElement('canvas'));
-  const cara = new THREE.Mesh(new THREE.PlaneGeometry(CW - 0.02, CH - 0.02), new THREE.MeshStandardMaterial({ map: caraTex, roughness: 0.55, metalness: 0.02 }));
-  cara.position.z = CD / 2 + 0.002; g.add(cara);
+  const CW = 4.6, CH = 4.6 * 63.8 / 100, CD = 0.5, u = CW / 100, FD = 0.06;
+  const mmX = v => -CW / 2 + v * u, mmY = v => CH / 2 - v * u;
+  const plastico = new THREE.MeshPhysicalMaterial({ color: 0x101013, roughness: 0.42, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35 });
+  // cuerpo detrás de la cara
+  const cuerpo = new THREE.Mesh(new RoundedBoxGeometry(CW, CH, CD - FD, 6, 0.07), plastico);
+  cuerpo.position.z = -FD / 2; cuerpo.castShadow = true; g.add(cuerpo);
+  // cara frontal con la ventana recortada (geometría con hueco real)
+  const rect = (s, X, Y, w, h, r) => { s.moveTo(X + r, Y); s.lineTo(X + w - r, Y); s.quadraticCurveTo(X + w, Y, X + w, Y + r); s.lineTo(X + w, Y + h - r); s.quadraticCurveTo(X + w, Y + h, X + w - r, Y + h); s.lineTo(X + r, Y + h); s.quadraticCurveTo(X, Y + h, X, Y + h - r); s.lineTo(X, Y + r); s.quadraticCurveTo(X, Y, X + r, Y); };
+  const cara = new THREE.Shape(); rect(cara, -CW / 2, -CH / 2, CW, CH, 0.07);
+  const hueco = new THREE.Path(); rect(hueco, mmX(25), mmY(38), 50 * u, 11.4 * u, 1.6 * u); cara.holes.push(hueco);
+  const geo = new THREE.ExtrudeGeometry(cara, { depth: FD - 0.012, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 3, curveSegments: 24 });
+  const caraMat = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 0.25, clearcoatRoughness: 0.4, bumpScale: 1.2 });
+  const frente = new THREE.Mesh(geo, [caraMat, plastico]);
+  frente.position.z = CD / 2 - FD; frente.castShadow = true; g.add(frente);
+  const ajustar = t => { t.repeat.set(1 / CW, 1 / CH); t.offset.set(0.5, 0.5); t.anisotropy = 8; return t; };
   const pintar = img => {
-    const t = new THREE.CanvasTexture(caraCasete(img)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    cara.material.map = t; cara.material.needsUpdate = true;
+    const col = caraCasete(img), mp = mapasCasete(col);
+    const t = ajustar(new THREE.CanvasTexture(col)); t.colorSpace = THREE.SRGBColorSpace;
+    caraMat.map = t;
+    caraMat.bumpMap = ajustar(new THREE.CanvasTexture(mp.bump));
+    caraMat.roughnessMap = ajustar(new THREE.CanvasTexture(mp.rough));
+    caraMat.metalnessMap = ajustar(new THREE.CanvasTexture(mp.metal));
+    caraMat.needsUpdate = true;
   };
   const logo = new Image(); logo.onload = () => pintar(logo); logo.onerror = () => pintar(null); logo.src = 'assets/logo-hd.png';
   pintar(null);
-  // vidrio de la ventana con brillo
-  const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(50 * u, 11.4 * u), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.05, depthWrite: false }));
-  vidrio.renderOrder = 2;
-  vidrio.position.set(0, CH / 2 - 32.3 * u, CD / 2 + 0.02); g.add(vidrio);
-  // carretes que giran
+  // interior hundido de la ventana
+  const ft = new THREE.CanvasTexture(fondoVentana()); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 8;
+  const fondo = new THREE.Mesh(new THREE.PlaneGeometry(50 * u, 11.4 * u), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.55 }));
+  fondo.position.set(0, mmY(32.3), CD / 2 - FD + 0.002); g.add(fondo);
+  // carretes que giran, un poco por delante del fondo
   const rt = new THREE.CanvasTexture(rueda()); rt.colorSpace = THREE.SRGBColorSpace; rt.anisotropy = 8;
   const carretes = [33.8, 66.2].map(cx => {
-    const r = new THREE.Mesh(new THREE.CircleGeometry(4.1 * u, 48), new THREE.MeshStandardMaterial({ map: rt, transparent: true, roughness: 0.6 }));
-    r.position.set(-CW / 2 + cx * u, CH / 2 - 32.3 * u, CD / 2 + 0.01); g.add(r); return r;
+    const r = new THREE.Mesh(new THREE.CircleGeometry(4.1 * u, 48), new THREE.MeshStandardMaterial({ map: rt, transparent: true, roughness: 0.55 }));
+    r.position.set(mmX(cx), mmY(32.3), CD / 2 - FD + 0.012); g.add(r); return r;
   });
-  const key = new THREE.DirectionalLight(0xfff4e6, 1.7); key.position.set(3, 4, 6); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(-4, -1, 5); scene.add(fill);
-  const rim = new THREE.SpotLight(0xc9a13b, 60, 20, 0.6, 0.5, 1.3); rim.position.set(-5, 2, -2); rim.target = g; scene.add(rim);
+  // vidrio de la ventana a ras de la cara, con reflejo
+  const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(50 * u, 11.4 * u), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false }));
+  vidrio.position.set(0, mmY(32.3), CD / 2 - 0.004); vidrio.renderOrder = 2; g.add(vidrio);
+  // sombra suave sobre una superficie invisible
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.45 }));
+  piso.rotation.x = -Math.PI / 2; piso.position.y = -CH / 2 - 0.55; piso.receiveShadow = true; scene.add(piso);
+  // luces: principal cálida, relleno frío, contraluz dorado y un brillo que barre el plástico
+  const key = new THREE.SpotLight(0xffe9cf, 90, 30, 0.55, 0.6, 1.6); key.position.set(3.2, 5.5, 5.5); key.target = g;
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.bias = -0.0005; scene.add(key);
+  const fill = new THREE.DirectionalLight(0xbfd3ff, 0.35); fill.position.set(-5, 0.5, 4); scene.add(fill);
+  const rim = new THREE.SpotLight(0xc9a13b, 70, 20, 0.6, 0.5, 1.3); rim.position.set(-4.5, 2.5, -3); rim.target = g; scene.add(rim);
+  const barrido = new THREE.PointLight(0xffffff, 6, 8, 2); scene.add(barrido);
 
-  const est = { rx: 0.5, ry: -0.9, mx: 0, my: 0, giro: 0 };
+  const est = { rx: 0.62, ry: -1.0, mx: 0, my: 0, giro: 0 };
   const medir = () => { const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h;
-    cam.position.z = cam.aspect < 1.4 ? 7.6 * 1.4 / cam.aspect : 7.6; cam.updateProjectionMatrix(); };
+    const z = cam.aspect < 1.4 ? 7 * 1.4 / cam.aspect : 7; cam.position.set(0, 0.9, z); cam.lookAt(0, -0.1, 0); cam.updateProjectionMatrix(); };
   medir(); addEventListener('resize', medir);
-  gsap.to(est, { rx: -0.08, ry: 0.18, ease: 'none', scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'bottom 40%', scrub: 1 } });
+  gsap.to(est, { rx: -0.22, ry: 0.36, ease: 'none', scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'bottom 40%', scrub: 1 } });
   foot.addEventListener('pointermove', e => gsap.to(est, { mx: (e.clientX / innerWidth - 0.5), my: (e.clientY / innerHeight - 0.5), duration: 1 }));
   let visible = false;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(wrap);
@@ -991,7 +1075,8 @@ function casete() {
     carretes.forEach(r => r.rotation.z = -est.giro);
     g.rotation.x = est.rx + est.my * 0.25 + Math.sin(t * 0.8) * 0.02;
     g.rotation.y = est.ry + est.mx * 0.5;
-    g.position.y = Math.sin(t * 1.1) * 0.06;
+    g.position.y = Math.sin(t * 1.1) * 0.05;
+    barrido.position.set(Math.sin(t * 0.45) * 3.5, 1.4, 2.6);
     renderer.render(scene, cam);
   });
   wrap.style.cursor = 'pointer';
