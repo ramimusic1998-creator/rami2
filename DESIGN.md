@@ -9,3 +9,6 @@
 **Tipografía:** Monument Extended / Archivo expandido para títulos, Inter para texto, Cormorant SC para kickers.
 **Movimiento:** expo.out para entradas (1–1,2 s), expo.inOut para cortes, scroll suave con Lenis. Nada se mueve con "reducir movimiento"; sin JS o sin WebGL el sitio queda igual que antes.
 **Capa inmersiva:** assets/css/inmersiva.css + assets/js/inmersiva.js (GSAP, ScrollTrigger, SplitText, Lenis, three.js).
+
+**Portada (versión actual):** fotografía real de un cuarto con televisor de tubo (Adobe Stock 1057445216), en 2.5D con un mapa de profundidad pintado a mano (assets/hero-tv-depth.png). El video vertical va incrustado en la pantalla, completo y con relleno desenfocado; el mouse mueve la cámara y el scroll hace zoom hasta la pantalla.
+**Pendiente antes de publicar:** licenciar la foto en Adobe Stock y reemplazar assets/hero-tv.jpg por la versión en alta (hoy es la vista previa de 643×360 ampliada). Si la nueva tiene otro encuadre, hay que volver a medir la pantalla (S0/S1 en inmersiva.js) y repintar el mapa de profundidad.

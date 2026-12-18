@@ -6,10 +6,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -41,7 +37,7 @@ function init() {
   if (lb) new MutationObserver(() => lb.classList.contains('open') ? lenis.stop() : lenis.start()).observe(lb, { attributes: true, attributeFilter: ['class'] });
 
   /* ---------- Portada ---------- */
-  const tv = escritorio ? televisor() : null;
+  const tv = televisor();
   const particulas = logoDeLuz(tv);
   portadaScroll(tv, particulas);
 
@@ -173,7 +169,7 @@ function init() {
 function intro(p, tv) {
   const hv = document.getElementById('heroVideo');
   const tl = gsap.timeline({ onComplete: () => { introLista = true; } });
-  if (tv) tl.to(tv.u.uOn, { value: 1, duration: 1.4, ease: 'power2.out' }, 0.4).from(tv.estado, { abrir: 0, duration: 3, ease: 'expo.out' }, 0);
+  if (tv) tl.to(tv.estado, { abrir: 1, duration: 2.6, ease: 'expo.out' }, 0).to(tv.u.uOn, { value: 1, duration: 0.25, ease: 'steps(3)' }, 1.1);
   else tl.fromTo(hv, { '--hb': 0 }, { '--hb': 1, duration: 2.2, ease: 'power2.inOut' }, 0);
   if (p) tl.to(p.u.uIntro, { value: 1, duration: 3.2, ease: 'power2.out' }, 0.3);
   else tl.from('.hero-logo', { autoAlpha: 0, y: 30, duration: 1.2, ease: 'expo.out' }, 0.3);
@@ -272,7 +268,12 @@ function tracking() {
 
 /* ================= Portada: televisor de tubo en 3D ================= */
 
+// Portada: fotografía real del cuarto con el televisor, en 2.5D.
+// Un mapa de profundidad pintado a mano separa el cuarto, la lámpara, la mesa y el televisor;
+// el mouse mueve la cámara (paralaje), el video vertical se incrusta en la pantalla del tubo
+// y el scroll hace un zoom de cámara hasta meterse en la pantalla.
 function televisor() {
+  if (innerWidth / innerHeight < 1.05) return null;              // en vertical, la portada liviana de siempre
   const hero = document.querySelector('.hero');
   const hv = document.getElementById('heroVideo');
   const canvas = document.createElement('canvas');
@@ -280,276 +281,148 @@ function televisor() {
   canvas.setAttribute('aria-hidden', 'true');
   hero.querySelector('.hero-shade').after(canvas);
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
   catch (e) { canvas.remove(); return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.45;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;     // los shaders ya trabajan en el espacio de la foto
   renderer.autoClear = false;
-  renderer.setClearColor(0x060505, 1);
 
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x060505, 12, 30);
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.12;
-  const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 80);
+  const IMG_A = 1929 / 1080;
+  const S0 = new THREE.Vector2(230 / 643, 116 / 360), S1 = new THREE.Vector2(386.5 / 643, 240.5 / 360);
+  const SC = S0.clone().add(S1).multiplyScalar(0.5);
+  const carga = new THREE.TextureLoader();
+  const foto = carga.load('assets/hero-tv.jpg'); foto.colorSpace = THREE.NoColorSpace; foto.anisotropy = 8;
+  const prof = carga.load('assets/hero-tv-depth.png'); prof.colorSpace = THREE.NoColorSpace;
+  const vtex = new THREE.VideoTexture(hv); vtex.colorSpace = THREE.NoColorSpace;
 
-  /* ---- texturas hechas a mano (sin descargar nada) ---- */
-  const ruido = texRuido(256, 0.42, 0.62);
-  const madera = texMadera();
-  const pared = texPared();
-  const rejilla = texRejilla();
-  const lcd = texLCD();
-
-  /* ---- materiales ---- */
-  const plastico = new THREE.MeshStandardMaterial({ color: 0x1b1a1a, roughness: 0.68, metalness: 0.0, roughnessMap: ruido, bumpMap: ruido, bumpScale: 0.6 });
-  const plasticoOsc = new THREE.MeshStandardMaterial({ color: 0x0d0d0d, roughness: 0.7, bumpMap: ruido, bumpScale: 0.4 });
-  const plata = new THREE.MeshStandardMaterial({ color: 0x9a978f, roughness: 0.35, metalness: 0.9 });
-
-  /* ---- el televisor (CRT de los 90) ---- */
-  const tvG = new THREE.Group();
-  scene.add(tvG);
-  const TW = 3.4, TH = 2.8, FD = 0.7;
-  const frente = new THREE.Mesh(new RoundedBoxGeometry(TW, TH, FD, 8, 0.14), plastico);
-  tvG.add(frente);
-  // tubo trasero: caja que se estrecha hacia atrás
-  const tuboG = new THREE.BoxGeometry(TW * 0.9, TH * 0.86, 2.0, 1, 1, 1);
-  const pos = tuboG.attributes.position;
-  for (let i = 0; i < pos.count; i++) if (pos.getZ(i) < 0) { pos.setX(i, pos.getX(i) * 0.58); pos.setY(i, pos.getY(i) * 0.62 + 0.08); }
-  tuboG.computeVertexNormals();
-  const tubo = new THREE.Mesh(tuboG, plastico);
-  tubo.position.z = -FD / 2 - 1.0 + 0.05; tvG.add(tubo);
-  // rejillas de ventilación en el tubo
-  for (let i = 0; i < 9; i++) { const v = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.03, 0.02), plasticoOsc); v.position.set(0, 1.0 - 0.0, -0.9 - i * 0.13); v.rotation.x = -0.38; tvG.add(v); }
-  // pantalla
-  const SW = 2.6, SH = 1.95, SY = 0.28, FZ = FD / 2;
-  const marco = new THREE.Mesh(new RoundedBoxGeometry(SW + 0.26, SH + 0.26, 0.08, 6, 0.08), plasticoOsc);
-  marco.position.set(0, SY, FZ - 0.02); tvG.add(marco);
-  const vtex = new THREE.VideoTexture(hv);
-  vtex.colorSpace = THREE.SRGBColorSpace;
-  vtex.generateMipmaps = false;
   const u = {
-    uTex: { value: vtex }, uTime: { value: 0 }, uOn: { value: 0 }, uFill: { value: 0 },
-    uVid: { value: new THREE.Vector2(9, 16) }, uScr: { value: new THREE.Vector2(SW, SH) }
+    uImg: { value: foto }, uDepth: { value: prof }, uVid: { value: vtex },
+    uTime: { value: 0 }, uOn: { value: 0 }, uP: { value: 0 }, uAbrir: { value: 0 },
+    uM: { value: new THREE.Vector2() }, uRes: { value: new THREE.Vector2(1, 1) },
+    uC: { value: new THREE.Vector2(0.5, 0.5) }, uZ: { value: 1 },
+    uS0: { value: S0 }, uS1: { value: S1 }, uVidA: { value: 9 / 16 }, uImgA: { value: IMG_A }
   };
-  hv.addEventListener('loadedmetadata', () => { if (hv.videoWidth) u.uVid.value.set(hv.videoWidth, hv.videoHeight); });
-  if (hv.videoWidth) u.uVid.value.set(hv.videoWidth, hv.videoHeight);
-  const pantallaMat = new THREE.ShaderMaterial({
-    uniforms: u, toneMapped: false,
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; vec2 n = p.xy / vec2(${(SW / 2).toFixed(3)}, ${(SH / 2).toFixed(3)});
-      p.z += (1. - dot(n, n) * .5) * .08; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
-    fragmentShader: `precision highp float; varying vec2 vUv; uniform sampler2D uTex; uniform float uTime, uOn, uFill; uniform vec2 uVid, uScr;
+  const fijarVid = () => { if (hv.videoWidth) u.uVidA.value = hv.videoWidth / hv.videoHeight; };
+  hv.addEventListener('loadedmetadata', fijarVid); fijarVid();
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: u, depthTest: false, depthWrite: false,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+    fragmentShader: `precision highp float; varying vec2 vUv;
+      uniform sampler2D uImg, uDepth, uVid; uniform float uTime, uOn, uP, uAbrir, uZ, uVidA, uImgA;
+      uniform vec2 uM, uRes, uC, uS0, uS1;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      vec3 tap(vec2 t, float wob, float ab){ return vec3(texture2D(uTex, t + vec2(wob + ab, 0.)).r, texture2D(uTex, t + vec2(wob, 0.)).g, texture2D(uTex, t + vec2(wob - ab, 0.)).b); }
+      vec3 foto(vec2 i, float b){ return texture2D(uImg, vec2(i.x, 1. - i.y), b).rgb; }
+      float prof(vec2 i){ return texture2D(uDepth, vec2(i.x, 1. - i.y)).r; }
       void main(){
-        vec2 uv = vUv * 2. - 1.;
-        uv *= 1. + dot(uv, uv) * .05;
-        vec2 q = uv * .5 + .5;
-        if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) { gl_FragColor = vec4(0.,0.,0.,1.); return; }
-        float sa = uScr.x / uScr.y, va = uVid.x / uVid.y;
-        // video completo (contain) en el centro
-        vec2 c = q; float dentro = 1.;
-        if (va < sa) { float w = va / sa; c.x = (q.x - .5) / w + .5; dentro = step(0., c.x) * step(c.x, 1.); }
-        else { float hh = sa / va; c.y = (q.y - .5) / hh + .5; dentro = step(0., c.y) * step(c.y, 1.); }
-        // fondo: el mismo video ampliado y desenfocado
-        vec2 b = q; if (va < sa) { b.y = (q.y - .5) * va / sa + .5; } else { b.x = (q.x - .5) * sa / va + .5; }
-        vec3 fondo = vec3(0.);
-        for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854; fondo += texture2D(uTex, b + vec2(cos(a), sin(a)) * .05).rgb; fondo += texture2D(uTex, b + vec2(cos(a + .39), sin(a + .39)) * .1).rgb; }
-        fondo = fondo / 16. * .6;
-        float wob = sin(c.y * 220. + uTime * 8.) * .0006 + (h(vec2(floor(q.y * 240.), floor(uTime * 24.))) - .5) * .0014;
-        vec3 col = mix(fondo, tap(clamp(c, 0., 1.), wob, .0022), dentro);
-        float borde = smoothstep(0., .012, min(c.x, 1. - c.x)) ; col *= mix(1., .9 + .1 * borde, dentro);
-        float scan = .84 + .16 * sin(q.y * ${Math.round(SH * 200)}. * 3.1416);
-        col *= scan;
-        float roll = smoothstep(.0, .06, abs(fract(q.y - uTime * .07) - .5) - .44);
-        col *= .94 + .06 * roll;
-        col += (h(q * 640. + uTime) - .5) * .05;
-        col *= smoothstep(1.4, .5, length(uv * vec2(.9, 1.)));
-        col *= uOn; col += vec3(.02, .025, .03) * (1. - uOn) * h(q * 900. + uTime);
-        gl_FragColor = vec4(col * 1.15, 1.);
+        vec2 q = vec2(vUv.x, 1. - vUv.y);
+        float A = uRes.x / uRes.y;
+        vec2 span = A > uImgA ? vec2(1., uImgA / A) : vec2(A / uImgA, 1.);
+        float z = uZ * (1. + (1. - uAbrir) * .14);
+        span /= z;
+        vec2 i = uC + (q - .5) * span;
+        // paralaje por profundidad (dos pasos para que los bordes no se rompan)
+        vec2 par = uM * vec2(.022, .014) * (1. - uP * .8);
+        float d = prof(i - par * .5);
+        i += par * (d - .45);
+        d = prof(i);
+        i += (i - uC) * uP * .05 * (d - .5);
+        // desenfoque del fondo al acercarse (profundidad de campo)
+        float dof = (1. - d) * uP * 3.5;
+        vec3 col = foto(i, dof);
+        float lum = dot(col, vec3(.299, .587, .114));
+
+        // ----- la pantalla del tubo -----
+        vec2 s = (i - uS0) / (uS1 - uS0);
+        vec2 sb = s - .5; sb *= 1. + dot(sb, sb) * .16; vec2 sc = sb + .5;
+        vec2 qq = abs(sc - .5) * 2.;
+        float r = .16;
+        float sd = length(max(qq - (1. - r), 0.)) / r;
+        float mask = (1. - smoothstep(.86, 1., sd)) * step(qq.x, 1.02) * step(qq.y, 1.02);
+        if (mask > 0.) {
+          float sa = (uS1.x - uS0.x) * uImgA / (uS1.y - uS0.y);
+          vec2 c = sc; float dentro = 1.;
+          if (uVidA < sa) { c.x = (sc.x - .5) * sa / uVidA + .5; dentro = step(0., c.x) * step(c.x, 1.); }
+          else { c.y = (sc.y - .5) * uVidA / sa + .5; dentro = step(0., c.y) * step(c.y, 1.); }
+          vec2 b = sc; if (uVidA < sa) b.y = (sc.y - .5) * uVidA / sa + .5; else b.x = (sc.x - .5) * sa / uVidA + .5;
+          vec3 fondo = vec3(0.);
+          for (int k = 0; k < 8; k++) { float a = float(k) * .7854; fondo += texture2D(uVid, vec2(b.x, 1. - b.y) + vec2(cos(a), sin(a)) * .06).rgb; }
+          fondo = fondo / 8. * .5;
+          float wob = sin(c.y * 200. + uTime * 8.) * .0006 + (h(vec2(floor(c.y * 220.), floor(uTime * 24.))) - .5) * .0012;
+          vec2 cv = vec2(clamp(c.x, 0., 1.), 1. - clamp(c.y, 0., 1.));
+          vec3 v = vec3(texture2D(uVid, cv + vec2(wob + .002, 0.)).r, texture2D(uVid, cv + vec2(wob, 0.)).g, texture2D(uVid, cv + vec2(wob - .002, 0.)).b);
+          vec3 pant = mix(fondo, v, dentro);
+          pant *= .86 + .14 * sin(sc.y * 380. * 3.1416 / (1. + uP * 2.));        // líneas del tubo
+          pant *= .93 + .07 * smoothstep(0., .06, abs(fract(sc.y - uTime * .07) - .5) - .44);
+          pant += (h(sc * 700. + uTime) - .5) * .05;
+          pant *= smoothstep(1.35, .45, length(sb * 2.));
+          pant = pant * uOn * 1.05 + vec3(.05, .055, .06) * (1. - uOn) * (.6 + .4 * h(sc * 900. + uTime));
+          // el reflejo de la ventana sobre el vidrio de la foto se conserva
+          vec3 refl = smoothstep(.5, .8, lum) * col * .55 * (1. - uP * .7);
+          col = mix(col, pant + refl, mask);
+        }
+        // la luz de la pantalla baña el mueble y la mesa
+        vec2 dd = max(abs(i - (uS0 + uS1) * .5) - (uS1 - uS0) * .5, 0.);
+        float glow = exp(-length(dd * vec2(1., 1.4)) * 22.) * (1. - mask);
+        col += vec3(.55, .62, .75) * glow * .16 * uOn;
+        // lámpara de la izquierda y bombillo colgante: respiran un poco
+        float fl = 1. + .06 * sin(uTime * 13.) * sin(uTime * 7.3);
+        col += vec3(1., .72, .42) * .07 * fl * exp(-dot(i - vec2(.125, .39), i - vec2(.125, .39)) / .003);
+        col += vec3(1., .8, .55) * .05 * fl * exp(-dot(i - vec2(.418, .165), i - vec2(.418, .165)) / .0012);
+        // polvo flotando en la luz de la ventana
+        vec2 g = i * vec2(70., 40.); g.y += uTime * .3; g.x += sin(uTime * .25 + floor(g.y) * 1.7) * .35;
+        vec2 id = floor(g), f = fract(g) - .5;
+        if (h(id) > .94) { vec2 o = vec2(h(id + 3.) - .5, h(id + 7.) - .5) * .6; col += vec3(1., .92, .78) * smoothstep(.09, 0., length(f - o)) * .4 * smoothstep(.35, .75, lum) * (1. - mask); }
+        // sombra suave detrás del menú, las fechas y el logo para que se lean
+        float leg = 1.;
+        leg *= 1. - .6 * smoothstep(.17, .0, q.y);
+        leg *= 1. - .58 * smoothstep(.6, .9, q.x) * smoothstep(.12, .3, q.y) * (1. - smoothstep(.78, .95, q.y));
+        leg *= 1. - .5 * smoothstep(.42, .0, q.x) * smoothstep(.58, .98, q.y);
+        col *= mix(1., leg * .92, 1. - uP);
+        // viñeta y apagado de la intro
+        col *= mix(1., smoothstep(1.25, .35, length((q - .5) * vec2(1.1, 1.))), .55);
+        col *= mix(.0, 1., smoothstep(0., 1., uAbrir));
+        gl_FragColor = vec4(col, 1.);
       }`
   });
-  const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH, 48, 36), pantallaMat);
-  pantalla.position.set(0, SY, FZ + 0.02); tvG.add(pantalla);
-  const vidrio = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH, 24, 18), new THREE.MeshPhysicalMaterial({ color: 0x000000, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 3, depthWrite: false }));
-  { const p2 = vidrio.geometry.attributes.position; for (let i = 0; i < p2.count; i++) { const nx = p2.getX(i) / (SW / 2), ny = p2.getY(i) / (SH / 2); p2.setZ(i, (1 - (nx * nx + ny * ny) * 0.5) * 0.08 + 0.012); } vidrio.geometry.computeVertexNormals(); }
-  vidrio.position.copy(pantalla.position); tvG.add(vidrio);
-  // franja inferior: parlante, botones, perillas, LED y placa
-  const parlante = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.3), new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.9, bumpMap: rejilla, bumpScale: 3 }));
-  parlante.position.set(-0.55, -1.08, FZ + 0.004); tvG.add(parlante);
-  for (let i = 0; i < 5; i++) { const bt = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.07, 0.05, 2, 0.015), plasticoOsc); bt.position.set(0.62 + i * 0.2, -1.08, FZ + 0.015); tvG.add(bt); }
-  const led = new THREE.Mesh(new THREE.CircleGeometry(0.025, 16), new THREE.MeshBasicMaterial({ color: 0xff3b2f, toneMapped: false }));
-  led.position.set(1.52, -1.08, FZ + 0.006); tvG.add(led);
-  const placa = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.09), new THREE.MeshStandardMaterial({ map: etiquetaTextura('RAMI', 512, 110, { bg: null, color: '#b9b4aa', font: '800 74px "Monument Extended","Archivo",sans-serif', track: 8 }), transparent: true, metalness: 0.8, roughness: 0.35 }));
-  placa.position.set(0, SY - SH / 2 - 0.17, FZ + 0.004); tvG.add(placa);
-  [-1.25, 1.25].forEach(x => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.06, 0.9), plasticoOsc); p.position.set(x, -TH / 2 - 0.03, -0.1); tvG.add(p); });
+  const scene = new THREE.Scene();
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  quad.frustumCulled = false; scene.add(quad);
 
-  /* ---- VHS debajo del televisor ---- */
-  const VH = 0.42, vY = -TH / 2 - 0.06 - VH / 2;
-  const vhs = new THREE.Mesh(new RoundedBoxGeometry(3.3, VH, 2.2, 4, 0.04), plastico);
-  vhs.position.set(0, vY, -0.25); scene.add(vhs);
-  const bandeja = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.11), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.4 }));
-  bandeja.position.set(-0.55, vY + 0.04, 0.851); scene.add(bandeja);
-  const pantallita = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.13), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: lcd, emissiveIntensity: 2.2 }));
-  pantallita.position.set(0.75, vY + 0.03, 0.851); scene.add(pantallita);
-  for (let i = 0; i < 4; i++) { const bt = new THREE.Mesh(new RoundedBoxGeometry(0.13, 0.06, 0.04, 2, 0.012), plasticoOsc); bt.position.set(1.18 + i * 0.15, vY - 0.1, 0.86); scene.add(bt); }
-
-  /* ---- mesa de madera ---- */
-  const mesaY = vY - VH / 2;
-  const tablaMat = new THREE.MeshStandardMaterial({ map: madera, roughness: 0.42, metalness: 0, bumpMap: madera, bumpScale: 0.8, envMapIntensity: 1.5 });
-  const tabla = new THREE.Mesh(new RoundedBoxGeometry(9, 0.16, 3.6, 4, 0.04), tablaMat);
-  tabla.position.set(0, mesaY - 0.08, 0); scene.add(tabla);
-  const faldon = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.32, 3.3), new THREE.MeshStandardMaterial({ map: madera, roughness: 0.6, color: 0x8a7464 }));
-  faldon.position.set(0, mesaY - 0.32, 0); scene.add(faldon);
-  [[-4.1, 1.5], [4.1, 1.5], [-4.1, -1.5], [4.1, -1.5]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.6, 0.22), new THREE.MeshStandardMaterial({ map: madera, roughness: 0.6, color: 0x8a7464 })); l.position.set(x, mesaY - 1.95, z); scene.add(l); });
-
-  /* ---- casetes apilados ---- */
-  const etiquetas = ['RAMI · SETS 98', 'NO SENSE', 'MIX · SIDE A'];
-  etiquetas.forEach((t, i) => {
-    const caja = new THREE.Mesh(new RoundedBoxGeometry(1.9, 0.26, 1.05, 2, 0.02), new THREE.MeshStandardMaterial({ color: i === 1 ? 0xe9e3d6 : 0x121212, roughness: 0.5, bumpMap: ruido, bumpScale: 0.3 }));
-    caja.position.set(2.9 + i * 0.03, mesaY + 0.13 + i * 0.265, 0.55 - i * 0.04); caja.rotation.y = -0.25 + i * 0.12; scene.add(caja);
-    const lomo = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.16), new THREE.MeshStandardMaterial({ map: etiquetaTextura(t, 512, 56, { bg: i === 1 ? '#c9a13b' : '#efebe3', color: '#151515', font: '600 30px "VT323","Inter",monospace', track: 4 }), roughness: 0.8 }));
-    lomo.position.set(0, 0, 0.527); caja.add(lomo);
-  });
-
-  /* ---- lámpara de escritorio ---- */
-  const lampara = new THREE.Group(); scene.add(lampara);
-  const laton = new THREE.MeshStandardMaterial({ color: 0xa8833f, roughness: 0.3, metalness: 1.0 });
-  const pantallaL = new THREE.MeshStandardMaterial({ color: 0x173326, roughness: 0.35, metalness: 0.5, side: THREE.DoubleSide });
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.12, 48), laton); base.position.y = mesaY + 0.06; lampara.add(base);
-  const vara = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.6, 16), laton); vara.position.y = mesaY + 1.4; lampara.add(vara);
-  const cabeza = new THREE.Group(); cabeza.position.set(0.15, mesaY + 2.75, 0); cabeza.rotation.z = 1.0; cabeza.rotation.x = -0.12; lampara.add(cabeza);
-  const brazo = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 16), laton); brazo.position.y = 0.38; cabeza.add(brazo);
-  const pantallaLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.58, 0.72, 48, 1, true), pantallaL); pantallaLamp.position.y = -0.2; cabeza.add(pantallaLamp);
-  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 32), laton); tapa.position.y = 0.16; cabeza.add(tapa);
-  const bombillo = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffd7a0).multiplyScalar(6), toneMapped: true }));
-  bombillo.position.y = -0.38; cabeza.add(bombillo);
-  lampara.position.set(-3.7, 0, 0.5);
-  scene.updateMatrixWorld(true);
-  const pBomb = new THREE.Vector3(); bombillo.getWorldPosition(pBomb);
-  const foco = new THREE.SpotLight(0xffb978, 170, 0, 0.85, 0.6, 2);
-  foco.position.copy(pBomb);
-  foco.target.position.set(0.4, mesaY + 0.9, 0.9); scene.add(foco.target);
-  foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024); foco.shadow.bias = -0.0004; foco.shadow.normalBias = 0.02; foco.shadow.radius = 6; foco.shadow.camera.near = 0.2;
-  scene.add(foco);
-  const halo = new THREE.PointLight(0xffb978, 6, 5, 2); halo.position.copy(pBomb); scene.add(halo);
-
-  /* ---- cuarto ---- */
-  const muro = new THREE.Mesh(new THREE.PlaneGeometry(40, 18), new THREE.MeshStandardMaterial({ map: pared, roughness: 0.95, bumpMap: pared, bumpScale: 1.2 }));
-  muro.position.set(0, mesaY + 3, -3.2); scene.add(muro);
-  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x0c0b0a, roughness: 0.8 }));
-  suelo.rotation.x = -Math.PI / 2; suelo.position.y = mesaY - 3.75; scene.add(suelo);
-  // la pantalla ilumina la mesa y el frente
-  const brilloTV = new THREE.PointLight(0xb9c6ff, 1.6, 9, 1.2); brilloTV.position.set(0, mesaY + 0.6, 2.6); scene.add(brilloTV);
-  scene.add(new THREE.HemisphereLight(0x3a3b44, 0x1a120c, 0.7));
-  // polvo en el haz de la lámpara
-  const NP = 380, pp = new Float32Array(NP * 3);
-  for (let i = 0; i < NP; i++) { const t = Math.random(); pp[i * 3] = pBomb.x + t * 2.6 + (Math.random() - .5) * 1.4 * t; pp[i * 3 + 1] = pBomb.y - t * 1.9 + (Math.random() - .5) * 1.2 * t; pp[i * 3 + 2] = pBomb.z + 0.3 + (Math.random() - .5) * 1.6 * t; }
-  const polvoG = new THREE.BufferGeometry(); polvoG.setAttribute('position', new THREE.BufferAttribute(pp, 3));
-  const polvo = new THREE.Points(polvoG, new THREE.PointsMaterial({ color: 0xffd9a8, size: 0.014, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
-  scene.add(polvo);
-
-  scene.traverse(o => { if (o.isMesh && o !== pantalla && o !== vidrio && o !== bombillo && o !== muro && o !== suelo) { o.castShadow = true; o.receiveShadow = true; } });
-  muro.receiveShadow = true; suelo.receiveShadow = true; pantallaLamp.castShadow = true;
-
-  /* ---- brillo de luz (bloom) ---- */
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, cam));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.6, 0.95);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-
-  /* ---- cámara: encuadre y viaje hacia la pantalla ---- */
-  const estado = { p: 0, abrir: 1, mx: 0, my: 0 };
-  const objetivo = new THREE.Vector3();
-  const inicio = new THREE.Vector3(), fin = new THREE.Vector3(), mira = new THREE.Vector3();
+  const estado = { p: 0, abrir: 0, mx: 0, my: 0 };
+  let zFin = 1, spanX = 1, spanY = 1;
   function encuadre() {
-    const w = hero.clientWidth, h = hero.clientHeight;
-    renderer.setSize(w, h, false); composer.setSize(w, h);
-    cam.aspect = w / h; cam.updateProjectionMatrix();
-    const tanv = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    const d = (TH / 0.42) / (2 * tanv);
-    const visW = 2 * d * tanv * cam.aspect;
-    const xOff = (0.5 - 0.47) * visW;
-    inicio.set(xOff, 0.9, d);
-    mira.set(xOff, -0.45, 0);
-    const dFill = Math.max(SH / 0.98 / (2 * tanv), SW / 0.98 / (2 * tanv * cam.aspect));
-    fin.set(0, SY, FZ + 0.1 + dFill * 0.98);
+    const w = hero.clientWidth, hh = hero.clientHeight;
+    renderer.setSize(w, hh, false);
+    u.uRes.value.set(w, hh);
+    const A = w / hh;
+    spanX = A > IMG_A ? 1 : A / IMG_A; spanY = A > IMG_A ? IMG_A / A : 1;
+    zFin = Math.max(spanX / (S1.x - S0.x), spanY / (S1.y - S0.y)) * 1.02;
   }
-  encuadre();
-  addEventListener('resize', encuadre);
+  encuadre(); addEventListener('resize', encuadre);
   hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect();
-    gsap.to(estado, { mx: (e.clientX - r.left) / r.width - 0.5, my: (e.clientY - r.top) / r.height - 0.5, duration: 1.4, ease: 'power2.out' }); });
+    gsap.to(estado, { mx: ((e.clientX - r.left) / r.width - 0.5) * 2, my: ((e.clientY - r.top) / r.height - 0.5) * 2, duration: 1.6, ease: 'power2.out' }); });
+  hero.addEventListener('pointerleave', () => gsap.to(estado, { mx: 0, my: 0, duration: 2, ease: 'power2.out' }));
 
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  function pose() {
-    const p = ease(Math.min(1, estado.p * 1.05));
-    const a = estado.abrir;
-    cam.position.lerpVectors(inicio, fin, p);
-    cam.position.x += estado.mx * 0.9 * (1 - p) + (1 - a) * -1.5;
-    cam.position.y += -estado.my * 0.4 * (1 - p) + (1 - a) * 0.6;
-    cam.position.z += (1 - a) * 3;
-    objetivo.set(mira.x * (1 - p), mira.y * (1 - p) + SY * p, FZ * p);
-    cam.lookAt(objetivo);
-  }
-
-  let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
   const render = (t) => {
+    const p = ease(Math.min(1, estado.p * 1.05));
     u.uTime.value = t;
-    polvo.rotation.y = Math.sin(t * 0.1) * 0.02;
-    pantallita.material.emissiveIntensity = Math.floor(t) % 2 ? 2.2 : 0.15;
-    halo.intensity = 3 + Math.sin(t * 9) * 0.04;
-    pose();
+    u.uP.value = p;
+    u.uAbrir.value = estado.abrir;
+    u.uM.value.set(estado.mx + Math.sin(t * 0.21) * 0.08, estado.my + Math.sin(t * 0.17) * 0.05);
+    u.uZ.value = Math.exp(Math.log(zFin) * p);                  // zoom exponencial: velocidad de cámara constante
+    // el centro se desplaza a la pantalla y nunca deja ver los bordes de la foto
+    const cx = 0.5 + (SC.x - 0.5) * Math.min(1, p * 1.6 + 0.0);
+    const cy = 0.5 + (SC.y - 0.5) * Math.min(1, p * 1.6 + 0.0);
+    const hx = spanX / u.uZ.value / 2, hy = spanY / u.uZ.value / 2;
+    u.uC.value.set(Math.min(1 - hx - 0.012, Math.max(hx + 0.012, cx)), Math.min(1 - hy - 0.012, Math.max(hy + 0.012, cy)));
     renderer.clear();
-    composer.render();
+    renderer.render(scene, cam);
   };
   document.documentElement.classList.add('tv-on');
-  return { u, estado, renderer, render, visible: () => visible };
-}
-
-function lienzo(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
-function aTex(c, rep = 1, srgb = true) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-function texRuido(n, a, b) {
-  const [c, x] = lienzo(n, n); const d = x.createImageData(n, n);
-  for (let i = 0; i < n * n; i++) { const v = (a + Math.random() * (b - a)) * 255; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; }
-  x.putImageData(d, 0, 0); return aTex(c, 6, false);
-}
-function texMadera() {
-  const [c, x] = lienzo(2048, 512);
-  const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#4a2c1a'); g.addColorStop(.5, '#5a3520'); g.addColorStop(1, '#43271a');
-  x.fillStyle = g; x.fillRect(0, 0, 2048, 512);
-  for (let i = 0; i < 340; i++) {
-    const y = Math.random() * 512, r = Math.random();
-    x.strokeStyle = r < .75 ? `rgba(28,14,6,${.08 + Math.random() * .3})` : `rgba(140,90,52,${.06 + Math.random() * .16})`;
-    x.lineWidth = .5 + Math.random() * 2.6; x.beginPath();
-    const f1 = .002 + Math.random() * .003, ph = Math.random() * 9;
-    for (let X = 0; X <= 2048; X += 12) { const Y = y + Math.sin(X * f1 + ph) * 9 + Math.sin(X * .02 + i) * 1.2; X ? x.lineTo(X, Y) : x.moveTo(X, Y); }
-    x.stroke();
-  }
-  for (let i = 0; i < 5; i++) { const cx = Math.random() * 2048, cy = Math.random() * 512; const rg = x.createRadialGradient(cx, cy, 2, cx, cy, 26 + Math.random() * 20); rg.addColorStop(0, 'rgba(25,12,5,.55)'); rg.addColorStop(1, 'rgba(25,12,5,0)'); x.fillStyle = rg; x.beginPath(); x.ellipse(cx, cy, 60, 14, 0, 0, 7); x.fill(); }
-  const t = aTex(c, 1); t.repeat.set(1, 1); return t;
-}
-function texPared() {
-  const [c, x] = lienzo(1024, 1024);
-  x.fillStyle = '#211c18'; x.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 1600; i++) { const r = 4 + Math.random() * 40, v = Math.random() < .5 ? 0 : 255; x.fillStyle = `rgba(${v},${v},${v},${Math.random() * .035})`; x.beginPath(); x.arc(Math.random() * 1024, Math.random() * 1024, r, 0, 7); x.fill(); }
-  const d = x.getImageData(0, 0, 1024, 1024); for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - .5) * 14; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } x.putImageData(d, 0, 0);
-  return aTex(c, 4);
-}
-function texRejilla() {
-  const [c, x] = lienzo(512, 96); x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 96); x.fillStyle = '#000';
-  for (let j = 0; j < 12; j++) for (let i = 0; i < 64; i++) { x.beginPath(); x.arc(4 + i * 8 + (j % 2) * 4, 4 + j * 8, 2.2, 0, 7); x.fill(); }
-  const t = aTex(c, 1, false); return t;
-}
-function texLCD() {
-  const [c, x] = lienzo(256, 64); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 64);
-  x.fillStyle = '#62ff9a'; x.font = '52px VT323, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('12:00', 128, 34);
-  return aTex(c, 1);
+  return { u, estado, renderer, render, visible: () => true };
 }
 
 function etiquetaTextura(texto, w, h, o) {
