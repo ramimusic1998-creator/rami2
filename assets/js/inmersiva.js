@@ -41,7 +41,12 @@ function init() {
   const particulas = null;                    // el logo de la portada queda como el original (sin partículas)
   if (tv) {
     const hero = document.querySelector('.hero'); let vis = true;
-    new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(hero);
+    // mientras se ve la portada, el grano y las líneas los pinta el shader y las capas CSS se apagan
+    const hvid = document.getElementById('heroVideo');
+    new IntersectionObserver(([e]) => {
+      vis = e.isIntersecting; root.classList.toggle('en-portada', vis);
+      if (hvid) { if (vis) hvid.play?.().catch(() => {}); else hvid.pause(); }   // el video de la portada no se decodifica fuera de pantalla
+    }).observe(hero);
     gsap.ticker.add(t => { if (vis && !document.hidden) tv.render(t); });
   }
   portadaScroll(tv, particulas);
@@ -298,7 +303,10 @@ function televisor() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
   catch (e) { canvas.remove(); return null; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // Resolución adaptable: arranca en 1.25× como máximo y baja sola si el equipo no alcanza 60 cuadros
+  const prMax = Math.min(devicePixelRatio, 1.25), prMin = 0.6;
+  let pr = prMax;
+  renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
 
@@ -402,7 +410,7 @@ function televisor() {
 
   const u = {
     uTV: { value: tvTex }, uScr: { value: scrTex }, uH: { value: homografia(TV_Q).invert() },
-    uTime: { value: 0 }, uOn: { value: 0 }, uAbrir: { value: 0 }, uP: { value: 0 },
+    uTime: { value: 0 }, uOn: { value: 0 }, uAbrir: { value: 0 }, uP: { value: 0 }, uPR: { value: pr },
     uM: { value: new THREE.Vector2() }, uA: { value: 1 }, uZ: { value: 1 }, uF: { value: new THREE.Vector2() },
     uC: { value: new THREE.Vector2() }, uS: { value: new THREE.Vector2(1, 1) }, uStat: { value: 0 }
   };
@@ -410,7 +418,7 @@ function televisor() {
     uniforms: u, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
     fragmentShader: `precision highp float; varying vec2 vUv;
-      uniform sampler2D uTV, uScr; uniform mat3 uH; uniform float uTime, uOn, uAbrir, uP, uA, uZ, uStat;
+      uniform sampler2D uTV, uScr; uniform mat3 uH; uniform float uTime, uOn, uAbrir, uP, uA, uZ, uStat, uPR;
       uniform vec2 uM, uF, uC, uS;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -609,6 +617,10 @@ function televisor() {
         col += med * .22 * exp(-max(dot(sw, sw) - 1., 0.) * 2.5) * (1. - pres) * (1. - uP);
         col *= mix(1., smoothstep(1.2, .2, length(p * vec2(.85, 1.1))), .75 * (1. - uP));
         col *= smoothstep(0., 1., uAbrir);
+        // grano y líneas de tubo dentro del shader (las capas CSS encima del canvas hacen que todo vaya lento)
+        vec2 fc = gl_FragCoord.xy / uPR;
+        col *= 1. - .056 * step(2., mod(fc.y, 3.));
+        col += (h(floor(fc) + floor(uTime * 3.3) * 17.) - .5) * .045;
         gl_FragColor = vec4(col, 1.);
       }`
   });
@@ -666,11 +678,29 @@ function televisor() {
     }
     const dt = t - canal.cambio;
     u.uStat.value = dt < 0.32 ? 1 - dt / 0.32 * 0.4 : 0;
-    if (dt < 0.2) estatica(); else (canal.n === 3 ? dibujarVideo : dibujarFechas)(t);
-    scrTex.needsUpdate = true;
+    if (t - canal.ultimo >= 1 / 30) {                  // el video es de 30 cuadros: subirlo a 60 solo gasta GPU
+      canal.ultimo = t;
+      if (dt < 0.2) estatica(); else (canal.n === 3 ? dibujarVideo : dibujarFechas)(t);
+      scrTex.needsUpdate = true;
+    }
+    ajustar(t);
     renderer.clear();
     renderer.render(scene, cam);
   };
+  // mide el tiempo entre cuadros y baja la resolución si va lento (o la sube de nuevo si sobra)
+  let tPrev = 0, suma = 0, n = 0, espera = 0;
+  function ajustar(t) {
+    const d = t - tPrev; tPrev = t;
+    if (d <= 0 || d > 0.25) return;                    // pestaña dormida o salto: no cuenta
+    suma += d; n++;
+    if (n < 40) return;
+    const media = suma / n; suma = 0; n = 0;
+    if (t < espera) return;
+    let nuevo = pr;
+    if (media > 0.021 && pr > prMin) nuevo = Math.max(prMin, pr * 0.82);
+    else if (media < 0.0145 && pr < prMax) nuevo = Math.min(prMax, pr * 1.1);
+    if (nuevo !== pr) { pr = nuevo; renderer.setPixelRatio(pr); u.uPR.value = pr; encuadre(); espera = t + 1.2; }
+  }
   canal.cambio = -10;
   document.documentElement.classList.add('tv-on', 'tv-estudio', 'canal-fechas');
   return { u, estado, renderer, render, visible: () => true, encender: t => { canal.n = 4; canal.cambio = t; canal.vueltas = 0; canal.tv = 0; document.documentElement.classList.add('canal-fechas'); try { hv.currentTime = 0; } catch (e) {} } };
@@ -1003,7 +1033,7 @@ function casete() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
   catch (e) { wrap.remove(); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;

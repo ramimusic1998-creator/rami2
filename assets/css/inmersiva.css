@@ -83,3 +83,6 @@ html.lenis,html.lenis body{height:auto}
   .tv-estudio.canal-fechas .hero-dates{clip-path:inset(0 0 0 100%);pointer-events:none}
 }
 .tv-estudio .hero-shade{opacity:.25}
+
+/* Rendimiento: con la portada a la vista, el grano y las líneas van dentro del shader del televisor */
+.en-portada .grain,.fx.en-portada body::after{display:none}
