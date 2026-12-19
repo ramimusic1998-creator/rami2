@@ -312,7 +312,7 @@ function televisor() {
   const scrTex = new THREE.CanvasTexture(pc);
   scrTex.colorSpace = THREE.NoColorSpace; scrTex.minFilter = THREE.LinearMipmapLinearFilter; scrTex.generateMipmaps = true;
 
-  const canal = { n: 3, cambio: -10, ultimo: 0, osd: 0 };
+  const canal = { n: 4, cambio: -10, ultimo: 0, osd: 0 };   // arranca con las fechas, luego el video
   const datos = { titulo: '', filas: [], tours: [], mail: '' };
   const leer = () => {
     const a = document.querySelector('.hero-dates');
@@ -653,7 +653,7 @@ function televisor() {
     u.uM.value.set(estado.mx + Math.sin(t * 0.21) * 0.1, estado.my + Math.sin(t * 0.17) * 0.06);
     u.uZ.value = Math.exp(Math.log(zFin) * p);
     u.uF.value.set(scrC.x * Math.min(1, p * 1.3), scrC.y * Math.min(1, p * 1.3));
-    // el video pasa dos veces completo y luego salen las fechas unos segundos
+    // primero las fechas unos segundos, luego el video pasa dos veces completo, y vuelve a las fechas
     if (u.uOn.value > 0.5) {
       if (canal.n === 3) {
         const ct = hv.currentTime || 0;
@@ -671,8 +671,8 @@ function televisor() {
     renderer.render(scene, cam);
   };
   canal.cambio = -10;
-  document.documentElement.classList.add('tv-on', 'tv-estudio');
-  return { u, estado, renderer, render, visible: () => true, encender: t => { canal.cambio = t; canal.vueltas = 0; canal.tv = 0; try { hv.currentTime = 0; } catch (e) {} } };
+  document.documentElement.classList.add('tv-on', 'tv-estudio', 'canal-fechas');
+  return { u, estado, renderer, render, visible: () => true, encender: t => { canal.n = 4; canal.cambio = t; canal.vueltas = 0; canal.tv = 0; document.documentElement.classList.add('canal-fechas'); try { hv.currentTime = 0; } catch (e) {} } };
 }
 
 function etiquetaTextura(texto, w, h, o) {
