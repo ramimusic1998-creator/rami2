@@ -191,6 +191,7 @@ function play(listo) {
     <div class="osd mid"><span class="cnt">0:00:00:00</span><small>RAMI · REEL 01</small></div>
     <div class="osd bl">CH 03</div><div class="osd br">${fechaCamcorder()}</div><div class="bars"></div><div class="snow"></div>`;
   document.body.appendChild(el);
+  document.documentElement.classList.remove('arranque');
   window.lenis?.stop();
   const cnt = el.querySelector('.cnt');
   const hv = document.getElementById('heroVideo');

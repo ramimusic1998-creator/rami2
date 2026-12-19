@@ -291,6 +291,11 @@
   @media(prefers-reduced-motion:reduce){.grain,.marquee-track{animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 <link rel="stylesheet" href="assets/css/inmersiva.css">
+<style>html.arranque body::before{content:"";position:fixed;inset:0;z-index:199;background:#050506}</style>
+<script>
+/* Pantalla negra desde el primer instante, hasta que entra la cinta "▶ PLAY" (evita ver la portada sin efectos un segundo) */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('arranque');setTimeout(()=>document.documentElement.classList.remove('arranque'),7000)}
+</script>
 <script>
 /* YouTube devuelve una imagen gris de 120 px (sin error) cuando no existe la versión maxres: se cambia a hqdefault */
 document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.includes('maxresdefault')&&i.naturalWidth<=120)i.src=i.src.replace('maxresdefault','hqdefault')},true);
